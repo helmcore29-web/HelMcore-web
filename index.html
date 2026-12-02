@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="sk" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HelMcore s. r. o. | Silnoprúd, Slaboprúd, Rozvádzače & EPS – Košice a východné Slovensko</title>
+  <meta name="description" content="HelMcore s. r. o. Košice – komplexné elektroinštalácie, výroba rozvádzačov, bleskozvody HVI, EPS, HSP, EZS, kamerové systémy, optika a smart inštalácie Ampio/DALI." />
+  <meta name="theme-color" content="#08090c" />
+  <link rel="icon" type="image/webp" href="logo.png.webp" />
+  <style>
+    :root {
+      --bg: #08090c;
+      --bg-alt: #0e1117;
+      --card: #131720;
+      --card-hover: #191f2c;
+      --gold: #d4af37;
+      --gold-bright: #edd06b;
+      --copper: #b87333;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --line: rgba(212, 175, 55, 0.22);
+      --border: #252b3b;
+      --ok: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* JEMNÁ TECHNICKÁ RYSOVACIA MRIEŽKA NA POZADÍ (BLUEPRINT) */
+    .blueprint-bg {
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(184, 115, 51, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 115, 51, 0.02) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    /* HORNÁ LIŠTA S ORIGINÁLNYM LOGOM */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(8, 9, 12, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      gap: 16px;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-logo {
+      height: 58px;
+      width: 58px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+      background: #000;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      display: block;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b58d22);
+      color: #000;
+      box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border-color: var(--gold);
+    }
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold);
+    }
+
+    /* HERO SEKCIA */
+    .hero {
+      position: relative;
+      padding: 84px 0 64px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .hero-schematic-svg {
+      position: absolute;
+      right: -80px;
+      top: 20px;
+      width: 620px;
+      height: 620px;
+      opacity: 0.11;
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 44px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 4.4vw, 52px);
+      line-height: 1.12;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+    .hero h1 span {
+      color: var(--gold);
+    }
+    .hero p.lead {
+      font-size: 17px;
+      color: #d1d5db;
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .segment-switch {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .segment-switch strong { color: var(--text); }
+
+    /* HERO KARTA S TVOJÍM LOGOM */
+    .hero-emblem-card {
+      background: radial-gradient(circle at top, #1b202e 0%, #0d1017 75%);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 14px;
+      padding: 30px 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .hero-emblem-card::before {
+      content: "EST. KOŠICE • IČO 57 475 393";
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 16px;
+      opacity: 0.85;
+    }
+    .hero-main-logo {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.25);
+      background: #000;
+      margin-bottom: 18px;
+    }
+    .emblem-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin-top: 10px;
+    }
+    .emblem-spec-item {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .emblem-spec-item strong { display: block; color: var(--gold); font-size: 13px; }
+
+    /* PÁS TVRDÝCH ČÍSEL A OPRÁVNENÍ */
+    .trust-strip {
+      background: #0c0e14;
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+    }
+    .trust-item {
+      border-left: 2px solid var(--gold);
+      padding-left: 14px;
+    }
+    .trust-item .big {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+    .trust-item .lbl { font-size: 12.5px; color: var(--muted); }
+
+    /* VŠEOBECNÉ SEKCIE */
+    section.sec { padding: 76px 0; border-bottom: 1px solid var(--border); }
+    .sec-head { max-width: 740px; margin-bottom: 44px; }
+    .sec-head h2 {
+      font-size: clamp(24px, 3.2vw, 36px);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .sec-head h2 span { color: var(--gold); }
+    .sec-head p { color: var(--muted); font-size: 15.5px; }
+
+    /* HISTORICKÝ MOST: OD ÉRY NIKOLU TESLU PO DIGITÁLNE BUDOVY */
+    .heritage-sec {
+      background: linear-gradient(180deg, #0b0d12 0%, #12100e 50%, #0b0d12 100%);
+      position: relative;
+    }
+    .heritage-timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+    .era-card {
+      background: rgba(19, 23, 32, 0.85);
+      border: 1px solid rgba(184, 115, 51, 0.35);
+      border-radius: 10px;
+      padding: 24px;
+      position: relative;
+    }
+    .era-card.modern { border-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
+    .era-year {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--copper);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .era-card.modern .era-year { color: var(--gold); font-family: 'Segoe UI', sans-serif; }
+    .era-card h3 { font-size: 18px; margin-bottom: 10px; color: var(--text); }
+    .era-card p { font-size: 14px; color: var(--muted); }
+
+    /* 4 PILIERE SLUŽIEB */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .srv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 24px;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .srv-card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--gold);
+    }
+    .srv-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+    .srv-card h3 { font-size: 19px; margin-bottom: 12px; }
+    .srv-list { list-style: none; margin: 12px 0 18px; }
+    .srv-list li {
+      font-size: 13.5px;
+      color: #d1d5db;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.07);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .srv-list li::before { content: "⚡"; color: var(--gold); font-size: 12px; margin-top: 2px; }
+
+    /* INTERAKTÍVNY RÖNTGEN PRÁCE (PRED A PO POSUVNÍK) */
+    .xray-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .ba-slider {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      user-select: none;
+      background: #0d1017;
+    }
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+    }
+    .ba-before {
+      background:
+        repeating-linear-gradient(45deg, #171311, #171311 14px, #1f1916 14px, #1f1916 28px);
+      color: #d6d3d1;
+    }
+    .ba-after {
+      background: radial-gradient(circle at center, #182032 0%, #0a0d14 100%);
+      clip-path: inset(0 0 0 50%);
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      cursor: ew-resize;
+      z-index: 10;
+    }
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0,0,0,0.8);
+      font-size: 15px;
+    }
+    .ba-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    /* REALIZÁCIE S FILTROM */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .f-pill {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .f-pill.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .proj-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .proj-loc { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+    .proj-card h4 { font-size: 18px; margin-bottom: 8px; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .proj-tags span {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: #e5e7eb;
+    }
+
+    /* KONFIGURÁTOR DOPYTU */
+    .quote-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 30px;
+    }
+    .chip-select-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 20px;
+    }
+    .q-chip {
+      padding: 9px 14px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .q-chip.selected {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      background: #090b10;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+    /* FAQ AKORDEÓN PRE SEO */
+    details.faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    details.faq-item[open] summary { color: var(--gold); margin-bottom: 8px; }
+    details.faq-item p { font-size: 14px; color: var(--muted); }
+
+    /* PÄTIČKA */
+    footer {
+      background: #050608;
+      padding: 54px 0 28px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid, .xray-wrap, .footer-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body class="blueprint-bg">
+
+  <!-- NAVIGÁCIA S TVOJÍM LOGOM HELMCORE -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand-link">
+        <img
+          src="logo.png.webp"
+          onerror="this.onerror=null;this.src='https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp';"
+          alt="HelMcore s. r. o. Logo"
+          class="brand-logo"
+        />
+        <div>
+          <span class="brand-title">HELMCORE s. r. o.</span>
+          <span class="brand-sub">Silnoprúd • Slaboprúd • Rozvádzače • EPS</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#sluzby">Služby & Technológie</a></li>
+        <li><a href="#remeslo">Tradícia & Štandard</a></li>
+        <li><a href="#realizacie">Realizácie</a></li>
+        <li><a href="#servis">Zmluvný servis</a></li>
+        <li><a href="#faq">Otázky</a></li>
+      </ul>
+
+      <a href="#dopyt" class="btn btn-gold">⚡ Nezáväzná obhliadka / Dopyt</a>
+    </div>
+  </header>
+
+  <!-- HERO SEKCIA -->
+  <section class="hero">
+    <!-- Technický patentový výkres cievky / schémy na pozadí -->
+    <svg class="hero-schematic-svg" viewBox="0 0 400 400" fill="none" stroke="#d4af37" stroke-width="1.2">
+      <circle cx="200" cy="200" r="175" stroke-dasharray="6 6" />
+      <circle cx="200" cy="200" r="135" />
+      <circle cx="200" cy="200" r="85" stroke-dasharray="3 4" />
+      <line x1="20" y1="200" x2="380" y2="200" />
+      <line x1="200" y1="20" x2="200" y2="380" />
+      <polygon points="200,55 325,275 75,275" />
+      <rect x="145" y="145" width="110" height="110" />
+    </svg>
+
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">📍 Košice & východné Slovensko (do 100 km)</div>
+        <h1>Poctivé elektrotechnické remeslo. <span>Technológie novej generácie.</span></h1>
+        <p class="lead">
+          Od NN prípojok, bleskozvodov HVI a vlastnej výroby rozvádzačov až po certifikované systémy EPS Aritech, optické siete a smart budovy Ampio / DALI. Jeden zhotoviteľ, čistý rozvádzač a digitálna dokumentácia ku každému dielu.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#dopyt" class="btn btn-gold" onclick="preselectSegment('Firma / Hala / Verejný sektor (B2B)')">🏢 Pre firmy, developerov a B2B</a>
+          <a href="#dopyt" class="btn btn-outline" onclick="preselectSegment('Rodinný dom / Prevádzka')">🏠 Pre rodinné domy a prevádzky</a>
+        </div>
+
+        <div class="segment-switch">
+          <span>✔ <strong>Oprávnenie VTZ & § 23</strong> (vyhl. 508/2009 Z. z.)</span>
+          <span>✔ <strong>Registrovaný v EVO</strong> (verejné zákazky)</span>
+          <span>✔ <strong>Platca DPH</strong></span>
+        </div>
+      </div>
+
+      <!-- KARTA S ORIGINÁLNYM LOGOM HELMCORE -->
+      <div class="hero-emblem-card">
+        <img
+          src="logo.png.webp"
+          onerror="this.onerror=null;this.src='https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp';"
+          alt="HelMcore s. r. o. Originálne Logo"
+          class="hero-main-logo"
+        />
+        <div style="font-size:14px; color:#e5e7eb; margin-bottom:12px;">
+          <strong>HelMcore s. r. o.</strong> — Sokolovská 178/10, Košice
+        </div>
+        <div class="emblem-specs">
+          <div class="emblem-spec-item">
+            <strong>Silnoprúd & VTZ</strong>
+            NN prípojky, rozvádzače, HVI bleskozvody, FTV
+          </div>
+          <div class="emblem-spec-item">
+            <strong>Slaboprúd & EPS</strong>
+            EPS Aritech, HSP, EZS Ajax, CCTV Dahua
+          </div>
+          <div class="emblem-spec-item">
+            <strong>Smart & Optika</strong>
+            Ampio, DALI osvetlenie, RACKy, zváranie optiky
+          </div>
+          <div class="emblem-spec-item">
+            <strong>QR Pasport & Servis</strong>
+            Digitálne protokoly a zákonné kontroly
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁS DÔVERY A FAKTOV -->
+  <div class="trust-strip">
+    <div class="container trust-grid">
+      <div class="trust-item">
+        <div class="big">§ 23 & VTZ</div>
+        <div class="lbl">Plná odborná spôsobilosť a firemné oprávnenie</div>
+      </div>
+      <div class="trust-item">
+        <div class="big">100 km</div>
+        <div class="lbl">Akčný rádius: Košice, Prešov, Poprad a okolie</div>
+      </div>
+      <div class="trust-item">
+        <div class="big">Vlastná výroba</div>
+        <div class="lbl">Kusové skúšky, čisté vyviazanie a QR pasport rozvádzačov</div>
+      </div>
+      <div class="trust-item">
+        <div class="big">EVO & B2B</div>
+        <div class="lbl">Spoľahlivý partner pre štátne zákazky a generálnych dodávateľov</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORICKÝ MOST: OD TESLU PO DNEŠOK -->
+  <section id="remeslo" class="sec heritage-sec">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Storočie elektriny sa zmenilo. <span>Zákon čistého spoja zostáva.</span></h2>
+        <p>Technológie poskočili od prvých medených prípojníc o svetelné roky, no fyzika neodpúšťa skratky ani dnes. Spájame starú školu poctivého remesla s digitálnym riadením budov.</p>
+      </div>
+
+      <div class="heritage-timeline">
+        <div class="era-card">
+          <div class="era-year">1888 — Základy</div>
+          <h3>Éra viacfázového prúdu a medi</h3>
+          <p>Keď prvé rozvodne a patentové výkresy Nikolu Teslu položili základy modernej energetiky, o bezpečnosti rozhodoval dimenzovaný prierez vodiča, pevný kontakt a presný výkres.</p>
+        </div>
+
+        <div class="era-card">
+          <div class="era-year">Remeslo v teréne</div>
+          <h3>Žiadne „špagety“ v rozvádzači</h3>
+          <p>Každú trasu, prestup, uzemnenie v zemi pred zasypaním aj každý DIN modul skladáme tak, aby rozvádzač a dátový RACK dávali okamžitý zmysel aj revíznemu technikovi o 15 rokov.</p>
+        </div>
+
+        <div class="era-card modern">
+          <div class="era-year">2026 — Štandard HelMcore</div>
+          <h3>Digitálne budovy & QR pasportizácia</h3>
+          <p>Adresovateľné ústredne EPS s riadením odvetrania únikových ciest, zváraná optika, DALI zbernice a elektronický odovzdávací protokol s QR servisným štítkom na každej ústredni.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 PILIERE SLUŽIEB -->
+  <section id="sluzby" class="sec">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Kompletné portfólio <span>pod jednou strechou</span></h2>
+        <p>Nemusíte koordinovať štyri rôzne partie na silnoprúd, kamery, požiarnu signalizáciu a optiku. Zastrešíme celú elektroinštaláciu od výkopu prípojky až po odovzdávací protokol.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="srv-card">
+          <div>
+            <div class="srv-num">PILIER 01 // SILNOPRÚD</div>
+            <h3>Elektroinštalácie, Rozvádzače & HVI</h3>
+            <ul class="srv-list">
+              <li>Kompletné silnoprúdové inštalácie (haly, prevádzky, byty, RD)</li>
+              <li>Realizácia NN prípojok a hlavných domových vedení</li>
+              <li>Výroba rozvádzačov na mieru s výrobným štítkom a schémou</li>
+              <li>Bleskozvody vrátane izolovaných HVI vodičov a uzemnenia</li>
+              <li>Fotovoltické systémy (FTV) a záložné napájanie</li>
+            </ul>
+          </div>
+          <a href="#dopyt" class="btn btn-outline" onclick="toggleChipByName('Silnoprúd / Rozvádzače')">Dopytovať silnoprúd →</a>
+        </div>
+
+        <div class="srv-card">
+          <div>
+            <div class="srv-num">PILIER 02 // BEZPEČNOSŤ & POŽIAR</div>
+            <h3>EPS, HSP, EZS & Kamerové systémy</h3>
+            <ul class="srv-list">
+              <li>Elektrická požiarna signalizácia EPS (Aritech) a náväznosti VZT</li>
+              <li>Hlasová signalizácia požiaru (HSP) a centrálne batériové systémy (CBS)</li>
+              <li>Zabezpečovacie systémy EZS / PSN (Ajax a drôtové ústredne)</li>
+              <li>Kamerové systémy CCTV (Dahua) s inteligentnou analytikou</li>
+              <li>IP videovrátniky a prístupové RFID systémy</li>
+            </ul>
+          </div>
+          <a href="#dopyt" class="btn btn-outline" onclick="toggleChipByName('EPS / HSP (Požiarna)')">Dopytovať bezpečnosť →</a>
+        </div>
+
+        <div class="srv-card">
+          <div>
+            <div class="srv-num">PILIER 03 // SMART & DÁTA</div>
+            <h3>Ampio, DALI osvetlenie & Optika</h3>
+            <ul class="srv-list">
+              <li>Inteligentné elektroinštalácie Ampio (kúrenie, tienenie, scény)</li>
+              <li>Zbernicové riadenie osvetlenia DALI pre komerciu aj domy</li>
+              <li>Štruktúrovaná kabeláž (ŠKS) a vyväzovanie dátových RACKov</li>
+              <li>Zafukovanie a zváranie optických vlákien + meranie trasy</li>
+              <li>Aktívne prvky siete, PoE switche a záložné zdroje UPS</li>
+            </ul>
+          </div>
+          <a href="#dopyt" class="btn btn-outline" onclick="toggleChipByName('Optika / RACK / Smart')">Dopytovať Smart & Optiku →</a>
+        </div>
+
+        <div class="srv-card" id="servis">
+          <div>
+            <div class="srv-num">PILIER 04 // SERVIS & B2B</div>
+            <h3>Zmluvný servis a kontroly podľa vyhlášky</h3>
+            <ul class="srv-list">
+              <li>Štvrťročné a ročné odborné kontroly EPS / HSP (vyhl. 726/2002 Z. z.)</li>
+              <li>Ročná profylaktika CCTV, EZS, videovrátnikov a čistenie RACKov</li>
+              <li>Automatické stráženie termínov kontrol a životnosti AKU / HDD</li>
+              <li>Prevádzková kniha EPS a QR servisná vizitka na každom zariadení</li>
+              <li>Dlhodobá B2B spolupráca pre správcov budov a stavebné firmy</li>
+            </ul>
+          </div>
+          <a href="#dopyt" class="btn btn-outline" onclick="toggleChipByName('Pravidelný servis a kontroly')">Nastaviť servisnú zmluvu →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTÍVNY POSUVNÍK: RÖNTGEN ČISTEJ PRÁCE -->
+  <section class="sec" style="background: var(--bg-alt);">
+    <div class="container xray-wrap">
+      <div>
+        <div class="eyebrow">Röntgen remesla HelMcore</div>
+        <h2 style="font-size:32px; margin-bottom:14px;">Rozdiel medzi „nejako zapojené“ a <span style="color:var(--gold);">štandardom HelMcore</span></h2>
+        <p style="color:var(--muted); margin-bottom:18px;">
+          Neschovávame sa za stiahnuté obrázky z fotobánk. Každý rozvádzač, dátový RACK a ústredňu odovzdávame vyviazanú, očíslovanú návlečkami, s presnou schémou, nameranými hodnotami a nalepeným <strong>QR servisným štítkom</strong>.
+        </p>
+        <ul class="srv-list" style="margin-bottom:20px;">
+          <li>Fotodokumentácia trás a uzemnenia pred zakrytím v protokole</li>
+          <li>Rezerva v rozvádzači a prehľadné istenie pre budúce rozšírenie</li>
+          <li> Digitálny odovzdávací protokol podpísaný priamo na stavbe</li>
+        </ul>
+        <small style="color:var(--muted);">💡 Potiahni zlatý posuvník doprava/doľava (do poľa stačí v priečinku nahrať tvoje reálne fotky <code>pred.jpg</code> a <code>po.jpg</code>).</small>
+      </div>
+
+      <!-- INTERAKTÍVNY SLIDER -->
+      <div class="ba-slider" id="baSlider">
+        <!-- VRSTVA PRED (Hrubá stavba / Pôvodný stav) -->
+        <div class="ba-layer ba-before">
+          <span class="ba-tag" style="background:#44403c; color:#fff;">01 / HRUBÁ PRÍPRAVA & TRASOVANIE</span>
+          <div style="margin:auto; text-align:center; padding:16px;">
+            <div style="font-size:15px; font-weight:700; color:#e7e5e4;"> Jadrovo vŕtané prestupy, drážkovanie a uloženie káblových trás</div>
+            <div style="font-size:12px; color:#a8a29e; margin-top:6px;">(Pripravené pre tvoju reálnu fotku zo stavby – súbor <code>pred.jpg</code>)</div>
+          </div>
+          <div style="font-size:12px; color:#a8a29e;">Kontrola uloženia a meranie pred omietkami / zasypaním</div>
+        </div>
+
+        <!-- VRSTVA PO (Hotový rozvádzač HelMcore) -->
+        <div class="ba-layer ba-after" id="baAfterLayer">
+          <span class="ba-tag" style="background:var(--gold); color:#000;">02 / HOTOVÝ VYVIAZANÝ ROZVÁDZAČ + QR PASPORT</span>
+          <div style="margin:auto; text-align:center; padding:16px; border:1px dashed var(--line); border-radius:8px; background:rgba(0,0,0,0.45);">
+            <div style="font-size:16px; font-weight:800; color:var(--gold);">⚡ Čistá zbernica, popisy okruhov, protokol kusovej skúšky a QR štítok</div>
+            <div style="font-size:12px; color:#d1d5db; margin-top:6px;">(Pripravené pre tvoju reálnu fotku hotového rozvádzača – súbor <code>po.jpg</code>)</div>
+          </div>
+          <div style="font-size:12px; color:var(--gold); text-align:right;">HelMcore s. r. o. — Odovzdané bez vád a nedorobkov</div>
+        </div>
+
+        <div class="ba-handle" id="baHandle">
+          <div class="ba-knob">↔</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REALIZÁCIE SO ŠTÍTKAMI -->
+  <section id="realizacie" class="sec">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Vybrané realizácie <span>z praxe</span></h2>
+        <p>Ukážky typov projektov, ktoré realizujeme v Košiciach a na východnom Slovensku – od dizajnových prevádzok až po požiarnu bezpečnosť budov.</p>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="f-pill active" onclick="filterProjects('all', this)">Všetky zákazky</button>
+        <button type="button" class="f-pill" onclick="filterProjects('eps', this)">EPS & Slaboprúd</button>
+        <button type="button" class="f-pill" onclick="filterProjects('silnoprud', this)">Silnoprúd & Rozvádzače</button>
+        <button type="button" class="f-pill" onclick="filterProjects('komercia', this)">Komerčné prevádzky</button>
+      </div>
+
+      <div class="proj-grid" id="projGrid">
+        <div class="proj-card" data-cat="eps">
+          <div class="proj-loc">📍 Východné Slovensko • B2B Objekt</div>
+          <h4>Systém EPS Aritech s kaskádovým odvetraním únikových ciest</h4>
+          <p style="font-size:13.5px; color:var(--muted);">Konfigurácia, programovanie a komplexná funkčná skúška elektrickej požiarnej signalizácie s nadväznosťou na riadenie odvodu dymu a tepla, odovzdanie prevádzkovej knihy a zmluvný servis.</p>
+          <div class="proj-tags">
+            <span>EPS Aritech</span><span>Požiarne náväznosti</span><span>Funkčná skúška</span>
+          </div>
+        </div>
+
+        <div class="proj-card" data-cat="komercia silnoprud">
+          <div class="proj-loc">📍 Košice • Komerčná prevádzka (Salón Kolostrum)</div>
+          <h4>Kompletná elektroinštalácia a osvetlenie kaderníckeho salónu</h4>
+          <p style="font-size:13.5px; color:var(--muted);">Návrh a realizácia silnoprúdových rozvodov pre vysokú záťaž pracovných miest, čistý rozvádzač na mieru a nasvietenie interiéru prevádzky v Košiciach.</p>
+          <div class="proj-tags">
+            <span>Silnoprúd</span><span>Rozvádzač na mieru</span><span>Komerčný interiér</span>
+          </div>
+        </div>
+
+        <div class="proj-card" data-cat="silnoprud eps">
+          <div class="proj-loc">📍 Košice a okolie • Rezidenčné & priemyselné stavby</div>
+          <h4>Výroba rozvádzačov, HVI bleskozvody, CCTV Dahua & EZS Ajax</h4>
+          <p style="font-size:13.5px; color:var(--muted);">Dodávka rozvádzačov s digitálnym pasportom, ochrana pred bleskom izolovanými HVI vodičmi, dátový RACK so zváranou optikou a zabezpečenie objektu pod jednou správou.</p>
+          <div class="proj-tags">
+            <span>HVI Bleskozvod</span><span>EZS Ajax</span><span>CCTV Dahua</span><span>Optika</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERAKTÍVNY KONFIGURÁTOR DOPYTU -->
+  <section id="dopyt" class="sec" style="background: var(--bg-alt);">
+    <div class="container">
+      <div class="quote-box">
+        <div class="sec-head" style="margin-bottom:20px;">
+          <h2>Rýchly technický dopyt / <span>Obhliadka stavby</span></h2>
+          <p>Zakliknite oblasti, ktoré na stavbe riešite – ozveme sa Vám s termínom obhliadky alebo vypracovaním cenovej ponuky.</p>
+        </div>
+
+        <label style="font-size:13px; color:var(--gold); font-weight:700;">1. O aké systémy máte záujem? (môžete vybrať viac):</label>
+        <div class="chip-select-grid" id="chipContainer">
+          <div class="q-chip selected" onclick="this.classList.toggle('selected')">⚡ Silnoprúd / Rozvádzače</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">🌩️ Bleskozvod / HVI / NN prípojka</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">🔥 EPS / HSP (Požiarna)</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">🛡️ EZS Ajax / Kamery CCTV / Videovrátnik</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">💡 Smart (Ampio / DALI)</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">🌐 Optika / RACK / ŠKS</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">☀️ Fotovoltika (FTV)</div>
+          <div class="q-chip" onclick="this.classList.toggle('selected')">🛠️ Pravidelný servis a kontroly</div>
+        </div>
+
+        <form onsubmit="submitLeadForm(event)">
+          <div class="form-grid">
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Typ objektu / zákazky</label>
+              <select id="leadSegment">
+                <option value="Firma / Hala / Verejný sektor (B2B)">Firma / Priemysel / Verejné obstarávanie (B2B)</option>
+                <option value="Komerčná prevádzka / SVB">Komerčná prevádzka / Bytový dom (SVB)</option>
+                <option value="Rodinný dom / Novostavba">Rodinný dom / Rekonštrukcia</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Meno / Názov spoločnosti (príp. IČO)</label>
+              <input type="text" id="leadName" required placeholder="napr. Ján Novák / Firma s.r.o." />
+            </div>
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Telefónny kontakt *</label>
+              <input type="text" id="leadPhone" required placeholder="+421 9xx xxx xxx" />
+            </div>
+            <div>
+              <label style="font-size:12px; color:var(--muted);">Lokalita stavby</label>
+              <input type="text" id="leadCity" placeholder="napr. Košice, Prešov, Poprad..." />
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="font-size:12px; color:var(--muted);">Stručný popis projektu (máte projektovú dokumentáciu, termín realizácie...)</label>
+            <textarea id="leadMsg" rows="3" placeholder="Napíšte nám v skratke, čo potrebujete zrealizovať alebo skontrolovať..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%; font-size:15px; padding:14px;">📨 Odoslať nezáväzný dopyt do HelMcore</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ČASTÉ OTÁZKY PRE GOOGLE SEO -->
+  <section id="faq" class="sec">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Časté technické otázky <span>(FAQ)</span></h2>
+      </div>
+
+      <details class="faq-item">
+        <summary>V akom regióne realizujete elektroinštalácie a servis?</summary>
+        <p>Sídlime v Košiciach (Sokolovská 178/10) a štandardne pokrývame Košice, Prešov, Poprad, Michalovce, Rožňavu a celé východné Slovensko v okruhu približne 100 km.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Vykonávate aj povinné štvrťročné a ročné kontroly EPS podľa vyhlášky?</summary>
+        <p>Áno. Zabezpečujeme montáž, programovanie, uvedenie do prevádzky (vrátane vystavenia Prevádzkovej knihy EPS a návodu obsluhy) aj zmluvné štvrťročné a ročné odborné kontroly v zmysle vyhlášky MV SR č. 726/2002 Z. z.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Vyrábate rozvádzače na mieru aj s dokumentáciou ku kolaudácii?</summary>
+        <p>Áno, každý rozvádzač od HelMcore s. r. o. dodávame čisto vyviazaný, označený, s výrobným štítkom, protokolom o kusovej skúške, schémou zapojenia a servisným QR štítkom pre okamžitú identifikáciu.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Je možné osloviť vás aj na B2B subdodávky a verejné obstarávanie (EVO)?</summary>
+        <p>Áno, HelMcore s. r. o. (IČO: 57 475 393) je registrovaný platca DPH s oprávnením na vyhradené technické zariadenia elektrické (VTZ), § 23 a aktívnou registráciou v systéme EVO pre štátne a samosprávne zákazky.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- PÄTIČKA S TVOJÍM LOGOM A IDENTIFIKÁCIOU -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div style="display:flex; gap:16px; align-items:flex-start;">
+          <img
+            src="logo.png.webp"
+            onerror="this.onerror=null;this.src='https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp';"
+            alt="HelMcore s. r. o."
+            class="brand-logo"
+          />
+          <div>
+            <strong style="color:var(--gold); font-size:16px; display:block;">HelMcore s. r. o.</strong>
+            Sokolovská 178/10, Košice<br/>
+            IČO: 57 475 393 | Spoločnosť je platcom DPH<br/>
+            Oprávnenie VTZ elektrické • § 23 vyhl. č. 508/2009 Z. z.
+          </div>
+        </div>
+
+        <div>
+          <strong style="color:var(--text); display:block; margin-bottom:8px;">Hlavné divízie</strong>
+          Silnoprúd, NN prípojky & Rozvádzače<br/>
+          Bleskozvody (vrátane HVI) & FTV<br/>
+          EPS, HSP, EZS Ajax & CCTV Dahua<br/>
+          Smart Ampio / DALI & Optické siete
+        </div>
+
+        <div>
+          <strong style="color:var(--text); display:block; margin-bottom:8px;">Kontakt & Pôsobnosť</strong>
+          Web: <a href="https://www.helmcore.sk" style="color:var(--gold);">www.helmcore.sk</a><br/>
+          E-mail: <span id="footerMail">info@helmcore.sk</span><br/>
+          Región: Košice + východné Slovensko (100 km)
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:18px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px;">
+        <span>© 2026 HelMcore s. r. o. Všetky práva vyhradené.</span>
+        <span>Poctivé elektrotechnické remeslo & moderné technológie budov.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // POSUVNÍK PRED A PO (MYŠ AJ DOTYK PRSTOM NA MOBILE)
+    (function() {
+      var slider = document.getElementById("baSlider");
+      var afterLayer = document.getElementById("baAfterLayer");
+      var handle = document.getElementById("baHandle");
+      var active = false;
+
+      function moveSlider(clientX) {
+        var rect = slider.getBoundingClientRect();
+        var pos = ((clientX - rect.left) / rect.width) * 100;
+        pos = Math.max(5, Math.min(95, pos));
+        afterLayer.style.clipPath = "inset(0 0 0 " + pos + "%)";
+        handle.style.left = pos + "%";
+      }
+
+      slider.addEventListener("mousedown", function(e) { active = true; moveSlider(e.clientX); });
+      window.addEventListener("mousemove", function(e) { if (active) moveSlider(e.clientX); });
+      window.addEventListener("mouseup", function() { active = false; });
+
+      slider.addEventListener("touchstart", function(e) { active = true; moveSlider(e.touches[0].clientX); }, { passive: true });
+      slider.addEventListener("touchmove", function(e) { if (active) moveSlider(e.touches[0].clientX); }, { passive: true });
+      slider.addEventListener("touchend", function() { active = false; });
+    })();
+
+    // FILTER REALIZÁCIÍ
+    function filterProjects(cat, btn) {
+      document.querySelectorAll(".f-pill").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll("#projGrid .proj-card").forEach(function(card) {
+        var c = card.getAttribute("data-cat") || "";
+        card.style.display = (cat === "all" || c.indexOf(cat) !== -1) ? "block" : "none";
+      });
+    }
+
+    function preselectSegment(val) {
+      var sel = document.getElementById("leadSegment");
+      if (sel) sel.value = val;
+    }
+
+    function toggleChipByName(keyword) {
+      document.querySelectorAll("#chipContainer .q-chip").forEach(function(ch) {
+        if (ch.textContent.indexOf(keyword) !== -1) ch.classList.add("selected");
+      });
+    }
+
+    // ODOSLANIE DOPYTU (PRIPRAVENÉ AJ NA PREPOJENIE SO SUPABASE)
+    function submitLeadForm(e) {
+      e.preventDefault();
+      var chosen = Array.from(document.querySelectorAll("#chipContainer .q-chip.selected"))
+        .map(function(el) { return el.textContent.trim(); })
+        .join(", ");
+      var seg = document.getElementById("leadSegment").value;
+      var name = document.getElementById("leadName").value.trim();
+      var phone = document.getElementById("leadPhone").value.trim();
+      var city = document.getElementById("leadCity").value.trim();
+      var msg = document.getElementById("leadMsg").value.trim();
+
+      var subject = encodeURIComponent("Dopyt z webu helmcore.sk – " + name + " (" + (city || "Východné SR") + ")");
+      var body = encodeURIComponent(
+        "Dobrý deň,\n\nmám záujem o nezáväznú obhliadku / cenovú ponuku:\n\n" +
+        "• Typ zákazky: " + seg + "\n" +
+        "• Zvolené systémy: " + (chosen || "Neuvedené") + "\n" +
+        "• Meno / Firma: " + name + "\n" +
+        "• Telefón: " + phone + "\n" +
+        "• Lokalita: " + (city || "-") + "\n\n" +
+        "Poznámka k projektu:\n" + (msg || "-")
+      );
+
+      window.location.href = "mailto:Helmcore.29@gmail.com?subject=" + subject + "&body=" + body;
+    }
+  </script>
+</body>
+</html>
