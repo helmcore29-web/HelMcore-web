@@ -1341,5 +1341,416 @@
       window.location.href = "mailto:helmmont.29@gmail.com?subject=" + subj + "&body=" + body;
     }
   </script>
+<!-- VYLEPŠENIE KROK 2: 3D HĹBKA, HISTORICKÉ VÝKRESY V POZADÍ & DOMINANTNÉ LOGO JADRO -->
+  <style>
+    /* 1. 3D PRIESTOR A HISTORICKÁ HĹBKA PRE HORNÚ SEKCIU */
+    .history-hero {
+      perspective: 1200px;
+      background:
+        radial-gradient(circle at 72% 42%, rgba(212, 148, 48, 0.22) 0%, rgba(24, 17, 11, 0.94) 50%, #06070a 100%) !important;
+      min-height: 600px !important;
+      border-bottom: 2px solid rgba(212, 175, 55, 0.35) !important;
+      box-shadow: inset 0 -40px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .layer-3d-back,
+    .layer-3d-mid,
+    .layer-3d-front {
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+
+    /* 3D Karta pre hlavný historický text a míľniky */
+    .history-content-wrap {
+      background: linear-gradient(135deg, rgba(14, 12, 10, 0.9) 0%, rgba(10, 12, 18, 0.76) 100%) !important;
+      border: 1px solid rgba(200, 125, 59, 0.42);
+      border-left: 4px solid var(--gold);
+      padding: 28px 30px !important;
+      border-radius: 12px !important;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 230, 160, 0.18);
+      backdrop-filter: blur(6px);
+      transform-style: preserve-3d;
+    }
+
+    .mile-box {
+      background: linear-gradient(160deg, rgba(26, 20, 15, 0.92), rgba(10, 12, 16, 0.95)) !important;
+      border: 1px solid rgba(212, 175, 55, 0.32) !important;
+      border-top: 2px solid var(--copper) !important;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.75);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .mile-box:hover {
+      transform: translateY(-5px) translateZ(14px);
+      border-color: var(--gold) !important;
+    }
+
+    /* Animácia ručičky historického ampérmetra */
+    .vintage-needle {
+      transform-origin: 250px 410px;
+      animation: needleSwing 4.5s ease-in-out infinite;
+    }
+    @keyframes needleSwing {
+      0%, 100% { transform: rotate(-14deg); }
+      45% { transform: rotate(19deg); }
+      70% { transform: rotate(6deg); }
+    }
+
+    /* 2. SPODNÁ SEKCIA: SILNÉ ENERGETICKÉ JADRO HELMCORE + 3D BUNKY */
+    .lower-showcase-zone {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(212, 175, 55, 0.22) 0%, rgba(184, 115, 51, 0.08) 34%, #07090d 72%) !important;
+      perspective: 1100px;
+    }
+
+    /* Vypneme pôvodnú bledú vodotlač, ktorú prekrývali karty */
+    .cells-bg-watermark {
+      opacity: 0.1 !important;
+      filter: blur(1px) drop-shadow(0 0 60px rgba(212, 175, 55, 0.45)) !important;
+      width: min(760px, 92vw) !important;
+      height: min(760px, 92vw) !important;
+    }
+
+    /* Nový 3D oltár / energetické srdce s tvojím originálnym logom medzi radmi buniek */
+    .helmcore-power-core {
+      grid-column: 1 / -1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 0;
+      margin: 6px 0;
+    }
+
+    /* Zlaté prípojnice vychádzajúce z loga na obe strany k bunkám */
+    .core-busbars {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 26px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1;
+    }
+    .busbar-line {
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.55) 25%, #ffd966 50%, rgba(212,175,55,0.55) 75%, transparent 100%);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+    }
+    .busbar-line.mid {
+      height: 3px;
+      background: linear-gradient(90deg, transparent 5%, var(--copper) 30%, #fff 50%, var(--copper) 70%, transparent 95%);
+    }
+
+    /* Prstenec a podstavec pod tvojím logom (samotný obrázok loga je 100% nedotknutý) */
+    .core-pedestal {
+      position: relative;
+      z-index: 3;
+      padding: 16px;
+      border-radius: 22px;
+      background: radial-gradient(circle, #17130b 0%, #07080c 78%);
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.95),
+        0 0 45px rgba(212, 175, 55, 0.42),
+        inset 0 0 28px rgba(212, 175, 55, 0.25);
+      transform: translateZ(30px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .core-pedestal:hover {
+      transform: scale(1.05) translateZ(45px);
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.98),
+        0 0 70px rgba(212, 175, 55, 0.7),
+        inset 0 0 35px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Pomaly rotujúci technický prstenec okolo podstavca */
+    .core-pedestal::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 28px;
+      border: 1.5px dashed rgba(212, 175, 55, 0.55);
+      pointer-events: none;
+      animation: pulseFrame 4s ease-in-out infinite;
+    }
+    @keyframes pulseFrame {
+      0%, 100% { opacity: 0.45; transform: scale(0.99); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    .core-pedestal img {
+      display: block;
+      width: 175px;
+      height: 175px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .core-caption {
+      position: absolute;
+      bottom: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #090b10;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      padding: 3px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.9);
+    }
+
+    /* 3D Hĺbka a kovové hrany pre karty technologických buniek */
+    .tech-cell {
+      background: linear-gradient(155deg, rgba(24, 30, 44, 0.88) 0%, rgba(11, 14, 21, 0.92) 100%) !important;
+      border: 1px solid rgba(212, 175, 55, 0.3) !important;
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transform-style: preserve-3d;
+    }
+  </style>
+
+  <script>
+    (function upgradeHeroAndLogoCore() {
+      // 1. NAHRADENIE PLOCHÉHO SVG V HORE ZA 3-VRSTVOVÚ 3D HISTORICKO-PRIEMYSELNÚ SCÉNU
+      var backdrop = document.querySelector(".powerline-backdrop");
+      if (backdrop) {
+        backdrop.innerHTML =
+          '<svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice">' +
+            '<defs>' +
+              '<linearGradient id="currentGrad3D" x1="0%" y1="0%" x2="100%" y2="0%">' +
+                '<stop offset="0%" stop-color="#c87d3b" stop-opacity="0" />' +
+                '<stop offset="45%" stop-color="#ffdf73" stop-opacity="1" />' +
+                '<stop offset="80%" stop-color="#ffffff" stop-opacity="1" />' +
+                '<stop offset="100%" stop-color="#d4af37" stop-opacity="0" />' +
+              '</linearGradient>' +
+              '<linearGradient id="porcelain3D" x1="0%" y1="0%" x2="100%" y2="15%">' +
+                '<stop offset="0%" stop-color="#221c18" />' +
+                '<stop offset="28%" stop-color="#7c6d60" />' +
+                '<stop offset="55%" stop-color="#e5d7c6" />' +
+                '<stop offset="78%" stop-color="#9c8b7a" />' +
+                '<stop offset="100%" stop-color="#1a1512" />' +
+              '</linearGradient>' +
+              '<linearGradient id="copperClamp3D" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#f6d365" />' +
+                '<stop offset="50%" stop-color="#b87333" />' +
+                '<stop offset="100%" stop-color="#4a280d" />' +
+              '</linearGradient>' +
+              '<linearGradient id="girder3D" x1="0%" y1="0%" x2="100%" y2="0%">' +
+                '<stop offset="0%" stop-color="#0f1218" />' +
+                '<stop offset="40%" stop-color="#384152" />' +
+                '<stop offset="65%" stop-color="#525e75" />' +
+                '<stop offset="100%" stop-color="#11151c" />' +
+              '</linearGradient>' +
+              '<filter id="drop3D" x="-20%" y="-20%" width="140%" height="140%">' +
+                '<feDropShadow dx="8" dy="14" stdDeviation="8" flood-color="#000000" flood-opacity="0.85" />' +
+              '</filter>' +
+
+              /* 3D Rebrovaný porcelánový izolátor s leskom a tieňom */
+              '<g id="insulator3D" filter="url(#drop3D)">' +
+                '<rect x="-7" y="72" width="14" height="36" fill="url(#girder3D)" />' +
+                '<rect x="-15" y="98" width="30" height="8" rx="2" fill="#4b5563" stroke="#111" stroke-width="1" />' +
+                '<ellipse cx="0" cy="70" rx="28" ry="9" fill="#181310" />' +
+                '<path d="M -28 66 C -32 52, 32 52, 28 66 C 22 75, -22 75, -28 66 Z" fill="url(#porcelain3D)" stroke="#2b231d" stroke-width="1" />' +
+                '<ellipse cx="0" cy="49" rx="34" ry="10" fill="#181310" />' +
+                '<path d="M -34 45 C -38 29, 38 29, 34 45 C 26 55, -26 55, -34 45 Z" fill="url(#porcelain3D)" stroke="#2b231d" stroke-width="1" />' +
+                '<ellipse cx="0" cy="26" rx="39" ry="11" fill="#181310" />' +
+                '<path d="M -39 22 C -42 6, 42 6, 39 22 C 30 33, -30 33, -39 22 Z" fill="url(#porcelain3D)" stroke="#2b231d" stroke-width="1" />' +
+                '<ellipse cx="-10" cy="17" rx="9" ry="3" fill="#ffffff" opacity="0.38" />' +
+                '<ellipse cx="-8" cy="40" rx="8" ry="2.5" fill="#ffffff" opacity="0.3" />' +
+                '<ellipse cx="0" cy="7" rx="20" ry="6.5" fill="url(#porcelain3D)" />' +
+                '<rect x="-15" y="-5" width="30" height="10" rx="3" fill="url(#copperClamp3D)" stroke="#ffe58f" stroke-width="1" />' +
+              '</g>' +
+            '</defs>' +
+
+            /* VRSTVA 1 (VZADU): HISTORICKÉ PATENTOVÉ VÝKRESY – AMPÉRMETER, TRANSFORMÁTOR, NOŽOVÝ ODPÍNAČ */
+            '<g class="layer-3d-back" opacity="0.22" stroke="#d99b52" fill="none">' +
+              /* Historický okrúhly analógový ampérmeter vľavo/strede */
+              '<circle cx="250" cy="410" r="145" stroke-width="1.5" stroke-dasharray="8 5" />' +
+              '<circle cx="250" cy="410" r="132" stroke-width="2" />' +
+              '<path d="M 145 380 A 110 110 0 0 1 355 380" stroke-width="2" />' +
+              '<path d="M 162 365 A 95 95 0 0 1 338 365" stroke-width="6" stroke-dasharray="3 11" />' +
+              '<text x="236" y="345" fill="#e6ad73" font-family="Georgia, serif" font-size="18" letter-spacing="3">AMP.</text>' +
+              '<text x="165" y="395" fill="#e6ad73" font-family="monospace" font-size="11">0</text>' +
+              '<text x="243" y="305" fill="#e6ad73" font-family="monospace" font-size="11">50</text>' +
+              '<text x="322" y="395" fill="#e6ad73" font-family="monospace" font-size="11">100</text>' +
+              '<g class="vintage-needle">' +
+                '<line x1="250" y1="420" x2="250" y2="302" stroke="#f5d76e" stroke-width="2.4" />' +
+                '<polygon points="250,295 245,312 255,312" fill="#f5d76e" />' +
+              '</g>' +
+              '<circle cx="250" cy="410" r="9" fill="#d99b52" />' +
+
+              /* Výkres starého rebrovaného olejového transformátora a vinutia uprostred */
+              '<g transform="translate(650, 75)">' +
+                '<rect x="0" y="40" width="190" height="210" stroke-width="1.8" />' +
+                '<line x1="22" y1="40" x2="22" y2="250" stroke-width="1.2" />' +
+                '<line x1="44" y1="40" x2="44" y2="250" stroke-width="1.2" />' +
+                '<line x1="146" y1="40" x2="146" y2="250" stroke-width="1.2" />' +
+                '<line x1="168" y1="40" x2="168" y2="250" stroke-width="1.2" />' +
+                /* Schematické cievky vinutia v jadre */
+                '<path d="M 72 75 Q 95 75 95 90 Q 95 105 72 105 Q 95 105 95 120 Q 95 135 72 135 Q 95 135 95 150 Q 95 165 72 165" stroke-width="2" />' +
+                '<path d="M 118 75 Q 95 75 95 90 Q 95 105 118 105 Q 95 105 95 120 Q 95 135 118 135 Q 95 135 95 150 Q 95 165 118 165" stroke-width="2" />' +
+                /* Priechodkové izolátory na veku transformátora */
+                '<rect x="35" y="10" width="18" height="30" stroke-width="1.5" />' +
+                '<rect x="86" y="10" width="18" height="30" stroke-width="1.5" />' +
+                '<rect x="137" y="10" width="18" height="30" stroke-width="1.5" />' +
+                /* Kótovacie čiary výkresu */
+                '<line x1="-20" y1="40" x2="-20" y2="250" stroke-dasharray="4 3" />' +
+                '<text x="12" y="272" fill="#e6ad73" font-family="Georgia, serif" font-style="italic" font-size="13">Fig. 2 — Transformátor & Prípojnice</text>' +
+              '</g>' +
+
+              /* Schéma pákového nožového vypínača */
+              '<g transform="translate(520, 390)">' +
+                '<circle cx="0" cy="60" r="6" fill="#d99b52" />' +
+                '<circle cx="90" cy="60" r="6" />' +
+                '<line x1="0" y1="60" x2="78" y2="14" stroke-width="3" />' +
+                '<rect x="74" y="6" width="24" height="8" rx="3" fill="#d99b52" transform="rotate(-30 78 14)" />' +
+                '<text x="-10" y="88" fill="#e6ad73" font-family="monospace" font-size="11">HLAVNÝ ODPÍNAČ</text>' +
+              '</g>' +
+            '</g>' +
+
+            /* VRSTVA 2 (STREDNÁ HĹBKA): VZDIALENÉ STOŽIARE V PERSPEKTÍVE */
+            '<g class="layer-3d-mid" opacity="0.45">' +
+              '<g transform="translate(465, 165) scale(0.42)">' +
+                '<polygon points="95,90 125,90 145,580 75,580" fill="url(#girder3D)" />' +
+                '<line x1="88" y1="160" x2="132" y2="230" stroke="#475063" stroke-width="4" />' +
+                '<line x1="132" y1="160" x2="88" y2="230" stroke="#475063" stroke-width="4" />' +
+                '<rect x="-70" y="92" width="360" height="18" rx="2" fill="url(#girder3D)" />' +
+                '<use href="#insulator3D" x="-30" y="0" />' +
+                '<use href="#insulator3D" x="110" y="0" />' +
+                '<use href="#insulator3D" x="250" y="0" />' +
+              '</g>' +
+            '</g>' +
+
+            /* VRSTVA 3 (POPREDIE 3D): DETAILNÝ NITOVANÝ PRIEHRADOVÝ STOŽIAR, IZOLÁTORY A HRUBÉ ŽIVÉ VODIČE */
+            '<g class="layer-3d-front">' +
+              /* Zavesené 3D vodiče (tieň + medené jadro + tečúci prúd) */
+              '<path class="wire-glow" d="M -80 120 Q 220 245 452 165 Q 720 335 965 152 Q 1210 245 1520 110" />' +
+              '<path class="wire-base" stroke-width="3.6" d="M -80 120 Q 220 245 452 165 Q 720 335 965 152 Q 1210 245 1520 110" />' +
+              '<path class="wire-current" stroke="url(#currentGrad3D)" d="M -80 120 Q 220 245 452 165 Q 720 335 965 152 Q 1210 245 1520 110" />' +
+
+              '<path class="wire-glow" d="M -80 155 Q 240 270 511 165 Q 790 365 1140 128 Q 1320 205 1520 96" />' +
+              '<path class="wire-base" stroke-width="4" d="M -80 155 Q 240 270 511 165 Q 790 365 1140 128 Q 1320 205 1520 96" />' +
+              '<path class="wire-current phase-2" stroke="url(#currentGrad3D)" d="M -80 155 Q 240 270 511 165 Q 790 365 1140 128 Q 1320 205 1520 96" />' +
+
+              '<path class="wire-glow" d="M -80 192 Q 260 295 570 165 Q 860 398 1315 104 Q 1420 155 1520 82" />' +
+              '<path class="wire-base" stroke-width="4.4" d="M -80 192 Q 260 295 570 165 Q 860 398 1315 104 Q 1420 155 1520 82" />' +
+              '<path class="wire-current phase-3" stroke="url(#currentGrad3D)" d="M -80 192 Q 260 295 570 165 Q 860 398 1315 104 Q 1420 155 1520 82" />' +
+
+              /* Nitovaný oceľový priehradový stožiar (3D perspektíva vpravo) */
+              '<g filter="url(#drop3D)">' +
+                /* Zadné a predné stojky stožiara */
+                '<polygon points="1115,215 1132,215 1095,625 1072,625" fill="url(#girder3D)" />' +
+                '<polygon points="1152,210 1170,210 1215,625 1190,625" fill="url(#girder3D)" />' +
+                /* Krížové diagonály priehradovej konštrukcie */
+                '<line x1="1122" y1="255" x2="1172" y2="330" stroke="#475266" stroke-width="6" />' +
+                '<line x1="1162" y1="250" x2="1110" y2="335" stroke="#2c3442" stroke-width="5" />' +
+                '<line x1="1108" y1="340" x2="1186" y2="435" stroke="#475266" stroke-width="6" />' +
+                '<line x1="1174" y1="335" x2="1096" y2="440" stroke="#2c3442" stroke-width="5" />' +
+                '<line x1="1095" y1="445" x2="1200" y2="555" stroke="#475266" stroke-width="6" />' +
+                '<line x1="1188" y1="440" x2="1084" y2="560" stroke="#2c3442" stroke-width="5" />' +
+
+                /* Šikmé podpery traverzy */
+                '<line x1="995" y1="262" x2="1116" y2="355" stroke="url(#girder3D)" stroke-width="10" />' +
+                '<line x1="1290" y1="220" x2="1168" y2="350" stroke="url(#girder3D)" stroke-width="10" />' +
+
+                /* 3D Oceľová traverza (horná a predná hrana + nity) */
+                '<polygon points="915,252 1375,186 1385,196 925,262" fill="#64748b" />' +
+                '<polygon points="925,262 1385,196 1385,218 925,284" fill="url(#girder3D)" stroke="#1e2430" stroke-width="1.2" />' +
+              '</g>' +
+
+              /* 3 veľké 3D porcelánové izolátory osadené na traverze */
+              '<use href="#insulator3D" transform="translate(965, 152) scale(1.06)" />' +
+              '<use href="#insulator3D" transform="translate(1140, 128) scale(1.14)" />' +
+              '<use href="#insulator3D" transform="translate(1315, 104) scale(1.2)" />' +
+
+              /* Elektrická koróna / žiara na medených svorkách */
+              '<circle class="clamp-spark" cx="965" cy="150" r="6" fill="#ffe58f" filter="blur(2.5px)" />' +
+              '<circle class="clamp-spark" cx="1140" cy="126" r="6.5" fill="#ffe58f" filter="blur(2.5px)" />' +
+              '<circle class="clamp-spark" cx="1315" cy="102" r="7" fill="#ffe58f" filter="blur(2.5px)" />' +
+            '</g>' +
+          '</svg>';
+      }
+
+      // 2. VLOŽENIE DOMINANTNÉHO 3D JADRA S ORIGINÁLNYM LOGOM HELMCORE MEDZI RADY BUNIEK
+      var cellsGrid = document.querySelector("#page-home .cells-grid");
+      if (cellsGrid && !document.getElementById("helmcorePowerCore")) {
+        var allCells = cellsGrid.querySelectorAll(".tech-cell");
+        var coreDiv = document.createElement("div");
+        coreDiv.id = "helmcorePowerCore";
+        coreDiv.className = "helmcore-power-core";
+        coreDiv.innerHTML =
+          '<div class="core-busbars" aria-hidden="true">' +
+            '<div class="busbar-line"></div>' +
+            '<div class="busbar-line mid"></div>' +
+            '<div class="busbar-line"></div>' +
+          '</div>' +
+          '<div class="core-pedestal" onclick="openPage(\'certs\')" style="cursor:pointer;" title="HelMcore s. r. o. – Prejsť na certifikáty a oprávnenia">' +
+            '<img src="logo.png.webp" onerror="this.onerror=null;this.src=\'https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp\';" alt="HelMcore s. r. o." />' +
+            '<span class="core-caption">⚡ Srdce systému • HelMcore</span>' +
+          '</div>';
+
+        // Vložíme ho presne medzi prvú trojicu buniek (01-03) a druhú trojicu buniek (04-06)
+        if (allCells.length >= 4) {
+          cellsGrid.insertBefore(coreDiv, allCells[3]);
+        } else {
+          cellsGrid.appendChild(coreDiv);
+        }
+      }
+
+      // 3. JEMNÁ 3D PARALAXA NA POHYB MYŠI V HORNEJ SEKCII + 3D NÁKLON BUNIEK
+      var hero = document.querySelector(".history-hero");
+      if (hero) {
+        hero.addEventListener("mousemove", function(e) {
+          var rect = hero.getBoundingClientRect();
+          var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+          var back = hero.querySelector(".layer-3d-back");
+          var mid = hero.querySelector(".layer-3d-mid");
+          var front = hero.querySelector(".layer-3d-front");
+          var textWrap = hero.querySelector(".history-content-wrap");
+
+          if (back) back.style.transform = "translate(" + (nx * -8) + "px, " + (ny * -6) + "px)";
+          if (mid) mid.style.transform = "translate(" + (nx * -15) + "px, " + (ny * -10) + "px)";
+          if (front) front.style.transform = "translate(" + (nx * 14) + "px, " + (ny * 9) + "px) scale(1.02)";
+          if (textWrap) textWrap.style.transform = "rotateY(" + (nx * 2.2) + "deg) rotateX(" + (ny * -2.2) + "deg)";
+        });
+
+        hero.addEventListener("mouseleave", function() {
+          ["layer-3d-back", "layer-3d-mid", "layer-3d-front", "history-content-wrap"].forEach(function(cls) {
+            var el = hero.querySelector("." + cls);
+            if (el) el.style.transform = "";
+          });
+        });
+      }
+
+      document.querySelectorAll(".tech-cell").forEach(function(card) {
+        card.addEventListener("mousemove", function(e) {
+          var r = card.getBoundingClientRect();
+          var x = ((e.clientX - r.left) / r.width - 0.5) * 7;
+          var y = ((e.clientY - r.top) / r.height - 0.5) * -7;
+          card.style.transform = "perspective(800px) translateY(-5px) rotateX(" + y + "deg) rotateY(" + x + "deg)";
+        });
+        card.addEventListener("mouseleave", function() {
+          card.style.transform = "";
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
