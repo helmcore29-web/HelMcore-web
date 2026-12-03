@@ -1777,5 +1777,436 @@
       });
     })();
   </script>
+<!-- VYLEPŠENIE KROK 3: LOGO V POZADÍ BUNIEK, VIDEO/FOTO RÁMČEK + 7 KOMPLETNÝCH BUNIEK -->
+  <style>
+    /* 1. CELOPLOŠNÉ LOGO HELMCORE V POZADÍ KAŽDEJ OTVORENEJ BUNKY */
+    #page-cells {
+      position: relative;
+      overflow: hidden;
+      min-height: 84vh;
+      background: #080a0f;
+    }
+    .cells-page-bg-logo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cells-page-bg-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      opacity: 0.48;
+      filter: brightness(1.18) contrast(1.15) saturate(1.15) drop-shadow(0 0 45px rgba(212, 175, 55, 0.4));
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 85%, rgba(0,0,0,0.25) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 85%, rgba(0,0,0,0.25) 100%);
+    }
+    #page-cells .cell-detail-wrap {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Upravená mriežka na úvode pre 8 symetrických kariet (4 hore + Srdce + 4 dole) */
+    #page-home .cells-grid {
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)) !important;
+    }
+
+    /* 2. SKLENENÁ KARTA DETAILU A VIDEO/FOTO POZADIE V ĽAVOM RÁMČEKU */
+    #page-cells .detail-card {
+      background: rgba(12, 15, 22, 0.45) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 226, 145, 0.5) !important;
+      padding: 20px !important;
+      gap: 22px !important;
+      align-items: stretch;
+    }
+
+    .cell-media-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      padding: 28px;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(10, 13, 19, 0.72);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Video a slideshow vrstva na pozadí ľavého rámčeka */
+    .cell-bg-video,
+    .cell-bg-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      transition: opacity 0.6s ease, filter 0.35s ease;
+    }
+    .cell-bg-slide { opacity: 0; }
+    .cell-bg-slide.active-slide { opacity: 1; }
+
+    /* Stmavovacia clona nad videom, aby bol text vždy ostro čitateľný */
+    .cell-media-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(115deg, rgba(6, 8, 12, 0.88) 0%, rgba(8, 11, 17, 0.74) 55%, rgba(8, 11, 17, 0.52) 100%);
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .cell-foreground-text {
+      position: relative;
+      z-index: 3;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Režim čistého náhľadu videa/fotky bez textu */
+    .cell-media-frame.peek-raw .cell-foreground-text { opacity: 0.06; pointer-events: none; }
+    .cell-media-frame.peek-raw .cell-media-veil { opacity: 0.12; }
+
+    .cell-media-topbar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .peek-video-btn {
+      background: rgba(0, 0, 0, 0.68);
+      color: #ffe58f;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .peek-video-btn:hover {
+      background: var(--gold);
+      color: #000;
+    }
+
+    #page-cells .detail-sidebox {
+      background: rgba(9, 11, 16, 0.76) !important;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(212, 175, 55, 0.35) !important;
+    }
+  </style>
+
+  <script>
+    (function setupCompleteCellsAndMedia() {
+      // 1. VLOŽENIE LOGA HELMCORE DO POZADIA STRÁNKY TECHNOLOGICKÝCH BUNIEK
+      var pageCells = document.getElementById("page-cells");
+      if (pageCells && !pageCells.querySelector(".cells-page-bg-logo")) {
+        var bgDiv = document.createElement("div");
+        bgDiv.className = "cells-page-bg-logo";
+        bgDiv.setAttribute("aria-hidden", "true");
+        bgDiv.innerHTML = '<img src="logo.png.webp" onerror="this.onerror=null;this.src=\'https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp\';" alt="" />';
+        pageCells.insertBefore(bgDiv, pageCells.firstChild);
+      }
+
+      // 2. KOMPLETNÁ DEFINÍCIA VŠETKÝCH 7 BUNIEK (ELEKTROINŠTALÁCIE SAMOSTATNE + SERVIS NA KONCI)
+      window.CELL_DATA = {
+        elektro: {
+          num: "01",
+          shortTab: "01 • Elektroinštalácie & NN",
+          code: "BUNKA 01 // SILNOPRÚDOVÉ ELEKTROINŠTALÁCIE",
+          homeTitle: "Elektroinštalácie & NN prípojky",
+          homeDesc: "Kompletné silnoprúdové rozvody pre priemyselné haly, prevádzky, byty a rodinné domy vrátane NN prípojok.",
+          title: "Kompletné elektroinštalácie a realizácia NN prípojok",
+          desc: "Silnoprúdové rozvody zrealizované od výkopu prípojky a jadrovo vŕtaných prestupov až po finálnu kompletáž prístrojov a prípravu na východiskovú revíziu.",
+          bullets: [
+            "Kompletné elektroinštalácie pre priemyselné haly, komerčné prevádzky, byty a rodinné domy",
+            "Realizácia NN prípojok, elektromerových rozvádzačov a hlavných domových vedení",
+            "Káblové žľaby, nosné trasy, priemyselné prívody a čisté jadrové vŕtanie prestupov",
+            "Dôsledné značenie trás, meranie izolačných stavov a podklady ku kolaudácii"
+          ],
+          mediaType: "video",
+          videoSrc: "elektro.mp4",
+          mediaLabel: "🎬 Video z realizácie elektroinštalácií",
+          chip: "Silnoprúd & Rozvádzače"
+        },
+        rozvadzace: {
+          num: "02",
+          shortTab: "02 • Výroba rozvádzačov",
+          code: "BUNKA 02 // VLASTNÁ VÝROBA ROZVÁDZAČOV",
+          homeTitle: "Výroba NN rozvádzačov na mieru",
+          homeDesc: "Čisto vyviazané rozvádzače z vlastnej dielne s kusovou skúškou, schémou zapojenia, štítkom a QR pasportom.",
+          title: "Vlastná výroba, vyzbrojovanie a skúšky NN rozvádzačov",
+          desc: "Každý rozvádzač staviame s dôrazom na tepelnú rezervu, prehľadné vyviazanie vodičov, návlečkové značenie a okamžitú servisnú orientáciu.",
+          bullets: [
+            "Výroba domových, bytových, komerčných a priemyselných rozvádzačov na mieru",
+            "Protokol o kusovej skúške, výrobný štítok, jednopólová schéma a očíslovanie okruhov",
+            "Osadenie prepäťových ochrán SPD, prúdových chráničov a merania spotreby",
+            "Nalepený QR pasport HelMcore pre okamžitý prístup k dokumentácii rozvádzača"
+          ],
+          mediaType: "video",
+          videoSrc: "rozvadzace.mp4",
+          mediaLabel: "🎬 Video výroby rozvádzačov HelMcore",
+          chip: "Silnoprúd & Rozvádzače"
+        },
+        bleskozvody: {
+          num: "03",
+          shortTab: "03 • Bleskozvody HVI & FTV",
+          code: "BUNKA 03 // OCHRANA PRED BLESKOM & FTV",
+          homeTitle: "Bleskozvody (HVI vodiče) & Fotovoltika",
+          homeDesc: "Klasické aj izolované HVI bleskozvody, zdokumentované uzemnenia pred zasypaním a montáž FTV elektrární.",
+          title: "Bleskozvody vrátane HVI vodičov, Uzemnenia & Fotovoltika",
+          desc: "Spoľahlivá ochrana striech, fasád a technológií pred priamym úderom blesku a prepätím vrátane fotodokumentácie zemničov v ryhe.",
+          bullets: [
+            "Montáž klasických zachytávacích sústav aj vysokonapäťovo izolovaných HVI vodičov",
+            "Realizácia uzemňovacích sústav (FeZn / nerez) s fotodokumentáciou spojov pred zasypaním",
+            "Ochranné pospojovanie a koordinácia zvodičov prepätia SPD T1+T2",
+            "Odborná montáž a zapojenie fotovoltických systémov (FTV) s bezpečným DC istením"
+          ],
+          mediaType: "video",
+          videoSrc: "bleskozvody.mp4",
+          mediaLabel: "🎬 Video z montáže bleskozvodov / HVI",
+          chip: "Bleskozvod HVI / FTV"
+        },
+        security: {
+          num: "04",
+          shortTab: "04 • Ajax EZS, CCTV & VTO",
+          code: "BUNKA 04 // TAKTICKÉ ZABEZPEČENIE OBJEKTOV",
+          homeTitle: "Zabezpečenie Ajax, Kamery & VTO",
+          homeDesc: "Certifikovaná montáž zabezpečovacích systémov Ajax, IP kamier Dahua a prístupových videovrátnikov.",
+          title: "Certifikované systémy Ajax EZS, Kamery Dahua & Videovrátniky",
+          desc: "Profesionálna ochrana firiem, skladov, prevádzok a rodinných domov s okamžitou notifikáciou a živým náhľadom v jednej aplikácii.",
+          bullets: [
+            "Certifikovaná inštalácia bezdrôtových a drôtových (Fibra) systémov Ajax Grade 2 / Grade 3",
+            "IP kamerové systémy Dahua s inteligentnou detekciou osôb/vozidiel a nočným farebným obrazom",
+            "IP videovrátniky s RFID čítačkou čipov a diaľkovým ovládaním brán a dverí",
+            "Zaškolenie obsluhy, nastavenie prístupových práv a poučenie k GDPR označeniu"
+          ],
+          mediaType: "video",
+          videoSrc: "ajax.mp4",
+          mediaLabel: "🎬 Video ukážka zabezpečenia Ajax & CCTV",
+          chip: "Ajax EZS / CCTV / VTO"
+        },
+        fire: {
+          num: "05",
+          shortTab: "05 • EPS Aritech & HSP",
+          code: "BUNKA 05 // POŽIARNA BEZPEČNOSŤ BUDOV",
+          homeTitle: "Systémy EPS Aritech, HSP & CBS",
+          homeDesc: "Elektrická požiarna signalizácia, hlasová signalizácia požiaru, požiarne náväznosti a odvetranie únikových ciest.",
+          title: "Elektrická požiarna signalizácia EPS Aritech, HSP & CBS",
+          desc: "Realizácia, programovanie a komplexné funkčné skúšky požiarnych systémov s plnou legislatívnou dokumentáciou pri odovzdaní.",
+          bullets: [
+            "Montáž a programovanie adresovateľných ústrední EPS Aritech a požiarnych slučiek",
+            "Riadenie požiarnych náväzností – VZT, požiarne klapky, výťahy a kaskádové odvetranie únikových ciest",
+            "Hlasová signalizácia požiaru (HSP) a centrálne batériové systémy núdzového osvetlenia (CBS)",
+            "Vystavenie Prevádzkovej knihy EPS a stručného návodu obsluhy priamo k ústredni"
+          ],
+          mediaType: "video",
+          videoSrc: "eps.mp4",
+          mediaLabel: "🎬 Video ukážka systému EPS Aritech",
+          chip: "EPS Aritech / HSP"
+        },
+        smart: {
+          num: "06",
+          shortTab: "06 • Smart Ampio/DALI & Optika",
+          code: "BUNKA 06 // SMART BUDOVY & OPTICKÉ SIETE",
+          homeTitle: "Smart Ampio / DALI & Optika",
+          homeDesc: "Inteligentné riadenie budov Ampio, zbernicové osvetlenie DALI, dátové RACKy a zváranie optických vlákien.",
+          title: "Inteligentné inštalácie Ampio, DALI osvetlenie & Optika",
+          desc: "Automatizácia osvetlenia, tienenia a vykurovania spojená s čistou štruktúrovanou kabelážou a zváranou optickou chrbticou.",
+          bullets: [
+            "Návrh a oživenie smart systémov Ampio pre maximálny komfort a úsporu energií",
+            "Digitálne zbernicové riadenie svietidiel a svetelných scén štandardom DALI",
+            "Štruktúrovaná kabeláž, precízne vyväzovanie dátových RACKov a záložné zdroje UPS",
+            "Zafukovanie a zváranie optických vlákien vrátane merania a osadenia ODF vaní"
+          ],
+          mediaType: "photos",
+          photos: ["ampio-1.jpg", "ampio-2.jpg", "ampio-3.jpg"],
+          mediaLabel: "📸 Fotogaléria realizácií Ampio, DALI & Optiky",
+          chip: "Smart Ampio / DALI / Optika"
+        },
+        servis: {
+          num: "07",
+          shortTab: "07 • Záručný & pozáručný servis",
+          code: "BUNKA 07 // ZÁRUČNÝ A POZÁRUČNÝ SERVIS",
+          homeTitle: "Záručný & pozáručný servis",
+          homeDesc: "Pravidelné štvrťročné a ročné kontroly podľa vyhlášky, profylaktika, výmeny AKU/HDD a servisný zásah.",
+          title: "Záručný, pozáručný servis a pravidelné odborné kontroly",
+          desc: "Odovzdaním stavby naša práca nekončí. Držíme ochrannú ruku nad spoľahlivou prevádzkou vašich systémov a strážime zákonné termíny kontrol za vás.",
+          bullets: [
+            "Štvrťročné a ročné odborné kontroly EPS a HSP v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z.",
+            "Ročné profylaktické kontroly EZS, čistenie kamerových systémov CCTV a údržba RACKov",
+            "Automatické sledovanie životnosti záložných akumulátorov (AKU), UPS a diskov HDD + SMS notifikácie",
+            "Rýchly záručný a pozáručný poruchový servis so zmluvne garantovaným reakčným časom (SLA)"
+          ],
+          mediaType: "video",
+          videoSrc: "servis.mp4",
+          mediaLabel: "🛠️ Servisná podpora a kontroly HelMcore",
+          chip: "Pravidelný servis a kontroly"
+        }
+      };
+
+      // Kompatibilita pre starý názov kľúča 'silnoprud' v hornom menu
+      var navCellsBtn = document.querySelector('.nav-btn[data-nav="cells"]');
+      if (navCellsBtn) {
+        navCellsBtn.setAttribute("onclick", "openCellDetail('elektro')");
+      }
+
+      // 3. PREBUDOVANIE KARIET NA ÚVODE (4 HORE + SRDCE SYSTÉMU + 4 DOLE VRÁTANE SERVISU A CERTIFIKÁTOV)
+      var homeGrid = document.querySelector("#page-home .cells-grid");
+      if (homeGrid) {
+        var orderKeys = ["elektro", "rozvadzace", "bleskozvody", "security", "fire", "smart", "servis"];
+        var htmlCards = orderKeys.map(function(k) {
+          var c = window.CELL_DATA[k];
+          return '<div class="tech-cell" onclick="openCellDetail(\'' + k + '\')">' +
+            '<div>' +
+              '<div class="cell-code">Bunka ' + c.num + ' // HelMcore</div>' +
+              '<h3>' + c.homeTitle + '</h3>' +
+              '<p>' + c.homeDesc + '</p>' +
+            '</div>' +
+            '<span class="cell-enter">Otvoriť bunku ' + c.num + ' →</span>' +
+          '</div>';
+        });
+
+        // 8. karta: Bezpečnostná previerka / Certifikáty
+        htmlCards.push(
+          '<div class="tech-cell authority-cell" onclick="openPage(\'certs\')">' +
+            '<div>' +
+              '<div class="cell-code" style="color:#fff;">Bunka 08 // Bezpečnostná previerka</div>' +
+              '<h3>🛡️ Certifikáty, VTZ & Autorita</h3>' +
+              '<p>Tu končí nostalgia a nastupujú paragrafy: certifikácia Ajax Systems, oprávnenie VTZ, § 23 a Aritech EPS.</p>' +
+            '</div>' +
+            '<span class="cell-enter" style="color:#fff;">Overiť certifikáty HelMcore →</span>' +
+          '</div>'
+        );
+
+        // Vložíme Srdce systému presne medzi prvé 4 karty a spodné 4 karty
+        var coreMarkup =
+          '<div id="helmcorePowerCore" class="helmcore-power-core">' +
+            '<div class="core-busbars" aria-hidden="true">' +
+              '<div class="busbar-line"></div>' +
+              '<div class="busbar-line mid"></div>' +
+              '<div class="busbar-line"></div>' +
+            '</div>' +
+            '<div class="core-badge-only" onclick="openPage(\'certs\')" title="Prejsť na certifikáty a oprávnenia HelMcore">' +
+              '⚡ Srdce systému • HelMcore' +
+            '</div>' +
+          '</div>';
+
+        homeGrid.innerHTML = htmlCards.slice(0, 4).join("") + coreMarkup + htmlCards.slice(4).join("");
+
+        // Obnovenie 3D náklonu na nových kartách
+        homeGrid.querySelectorAll(".tech-cell").forEach(function(card) {
+          card.addEventListener("mousemove", function(e) {
+            var r = card.getBoundingClientRect();
+            var x = ((e.clientX - r.left) / r.width - 0.5) * 6;
+            var y = ((e.clientY - r.top) / r.height - 0.5) * -6;
+            card.style.transform = "perspective(800px) translateY(-5px) rotateX(" + y + "deg) rotateY(" + x + "deg)";
+          });
+          card.addEventListener("mouseleave", function() { card.style.transform = ""; });
+        });
+      }
+
+      // 4. PREBUDOVANIE PREPÍNAČA BUNIEK HORE V PODSTRÁNKE BUNIEK (01 až 07)
+      var pillsBar = document.getElementById("cellPillsBar");
+      if (pillsBar) {
+        pillsBar.innerHTML = ["elektro", "rozvadzace", "bleskozvody", "security", "fire", "smart", "servis"].map(function(k) {
+          var c = window.CELL_DATA[k];
+          return '<button type="button" class="c-pill" data-cell="' + k + '" onclick="openCellDetail(\'' + k + '\')">' + c.shortTab + '</button>';
+        }).join("");
+      }
+
+      // 5. VYKRESLENIE DETAILU BUNKY S VIDEOM ALEBO FOTKAMI V POZADÍ ĽAVÉHO RÁMČEKA
+      var slideTimer = null;
+      window.toggleRawMediaPeek = function() {
+        var frame = document.getElementById("activeCellMediaFrame");
+        if (frame) frame.classList.toggle("peek-raw");
+      };
+
+      window.openCellDetail = function(cellKey) {
+        if (cellKey === "silnoprud") cellKey = "elektro";
+        var d = window.CELL_DATA[cellKey];
+        if (!d) return;
+
+        if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+
+        document.querySelectorAll("#cellPillsBar .c-pill").forEach(function(p) {
+          p.classList.toggle("active", p.getAttribute("data-cell") === cellKey);
+        });
+
+        var bgMediaHtml = "";
+        var peekBtnLabel = "👁️ Čisté video";
+
+        if (d.mediaType === "video") {
+          bgMediaHtml =
+            '<video class="cell-bg-video" autoplay loop muted playsinline preload="metadata" onerror="this.style.display=\'none\'">' +
+              '<source src="' + d.videoSrc + '" type="video/mp4" />' +
+            '</video>';
+        } else if (d.mediaType === "photos" && d.photos && d.photos.length) {
+          peekBtnLabel = "👁️ Čisté foto";
+          bgMediaHtml = d.photos.map(function(src, idx) {
+            return '<img src="' + src + '" class="cell-bg-slide ' + (idx === 0 ? 'active-slide' : '') + '" alt="" onerror="this.style.display=\'none\'" />';
+          }).join("");
+        }
+
+        var box = document.getElementById("cellDetailContent");
+        box.innerHTML =
+          '<div class="cell-media-frame" id="activeCellMediaFrame">' +
+            bgMediaHtml +
+            '<div class="cell-media-veil"></div>' +
+            '<div class="cell-media-topbar">' +
+              '<span style="color:#ffe074; font-size:11.5px; font-weight:800; letter-spacing:1.4px;">' + d.code + '</span>' +
+              '<button type="button" class="peek-video-btn" onclick="toggleRawMediaPeek()" title="Prepne stmavenie a text pre čistý pohľad na video/fotku v pozadí">' + peekBtnLabel + '</button>' +
+            '</div>' +
+            '<div class="cell-foreground-text">' +
+              '<h2 style="font-size:27px; margin-bottom:10px; color:#fff; text-shadow:0 2px 12px #000;">' + d.title + '</h2>' +
+              '<p style="color:#e5e7eb; font-size:15px; text-shadow:0 1px 8px #000;">' + d.desc + '</p>' +
+              '<ul class="detail-list" style="margin-bottom:0;">' +
+                d.bullets.map(function(li) { return '<li style="text-shadow:0 1px 8px #000;">' + li + '</li>'; }).join("") +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="detail-sidebox">' +
+            '<div>' +
+              '<div style="font-size:12px; color:var(--gold); font-weight:800; margin-bottom:8px;">ŠTANDARD ODOVZDANIA HELMCORE</div>' +
+              '<p style="font-size:13.5px; color:#e5e7eb; margin-bottom:14px;">Ku každej realizácii v tejto bunke automaticky dostávate čistý odovzdávací protokol, zaškolenie obsluhy, QR servisný štítok a záručný aj pozáručný servis.</p>' +
+              '<div style="font-size:12px; color:#9ca3af; padding:10px; border:1px dashed rgba(212,175,55,0.35); border-radius:8px;">' +
+                d.mediaLabel + '<br/><span style="font-size:11px;">Súbor v repozitári: <code style="color:#ffe074;">' + (d.videoSrc || d.photos.join(", ")) + '</code></span>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">' +
+              '<button type="button" class="btn-cta-top" style="width:100%; padding:12px;" onclick="demandFromCell(\'' + d.chip + '\')">⚡ Dopytovať túto bunku</button>' +
+              '<button type="button" class="c-pill" style="width:100%; text-align:center;" onclick="openPage(\'certs\')">🛡️ Pozrieť príslušné certifikáty</button>' +
+            '</div>' +
+          '</div>';
+
+        if (d.mediaType === "photos") {
+          slideTimer = setInterval(function() {
+            var slides = Array.from(document.querySelectorAll("#activeCellMediaFrame .cell-bg-slide")).filter(function(el) {
+              return el.style.display !== "none";
+            });
+            if (slides.length > 1) {
+              var cur = slides.findIndex(function(s) { return s.classList.contains("active-slide"); });
+              slides.forEach(function(s) { s.classList.remove("active-slide"); });
+              slides[(cur + 1) % slides.length].classList.add("active-slide");
+            }
+          }, 3800);
+        }
+
+        openPage("cells");
+      };
+    })();
+  </script>
 </body>
 </html>
