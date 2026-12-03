@@ -2208,5 +2208,91 @@
       };
     })();
   </script>
+<!-- OPRAVA PREHRÁVANIA VIDEA V BUNKÁCH + KONTROLA KODEKU -->
+  <style>
+    /* Jemnejšia clona, aby video za textom lepšie vyniklo */
+    .cell-media-veil {
+      background: linear-gradient(115deg, rgba(6, 8, 12, 0.76) 0%, rgba(8, 11, 17, 0.56) 55%, rgba(8, 11, 17, 0.35) 100%) !important;
+    }
+    .video-diag-msg {
+      position: relative;
+      z-index: 5;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
+
+  <script>
+    (function fixCellVideoPlayback() {
+      var _prevOpenCell = window.openCellDetail;
+      window.openCellDetail = function(cellKey) {
+        if (cellKey === "silnoprud") cellKey = "elektro";
+        _prevOpenCell(cellKey);
+
+        var d = window.CELL_DATA ? window.CELL_DATA[cellKey] : null;
+        if (!d || d.mediaType !== "video") return;
+
+        var frame = document.getElementById("activeCellMediaFrame");
+        if (!frame) return;
+
+        // Odstránime starý video tag vytvorený v skrytom stave
+        var oldVid = frame.querySelector("video");
+        if (oldVid) oldVid.remove();
+
+        // Diagnostická lišta (ukáže sa len vtedy, ak je zlý kodek alebo chýba súbor)
+        var diag = document.createElement("div");
+        diag.className = "video-diag-msg";
+        frame.appendChild(diag);
+
+        // Vytvoríme čistý video element až teraz, keď je bunka viditeľná na obrazovke
+        var freshVid = document.createElement("video");
+        freshVid.className = "cell-bg-video";
+        freshVid.muted = true;
+        freshVid.defaultMuted = true;
+        freshVid.loop = true;
+        freshVid.playsInline = true;
+        freshVid.autoplay = true;
+        freshVid.preload = "auto";
+        freshVid.setAttribute("muted", "");
+        freshVid.setAttribute("playsinline", "");
+
+        // Cache-buster (?v=...) prinúti Chrome stiahnuť novú verziu videa z GitHubu
+        var videoUrl = d.videoSrc + "?v=" + Math.floor(Date.now() / 60000);
+        freshVid.src = videoUrl;
+
+        freshVid.addEventListener("error", function() {
+          diag.style.display = "block";
+          diag.style.background = "rgba(185, 28, 28, 0.88)";
+          diag.style.color = "#fff";
+          diag.textContent = "⚠️ Prehliadač nevie prehrať súbor " + d.videoSrc + " (pravdepodobne kodek HEVC/H.265 z mobilu alebo súbor nad 25 MB). Prekonvertuj ho na MP4 (H.264).";
+        });
+
+        freshVid.addEventListener("loadeddata", function() {
+          if (freshVid.videoWidth === 0) {
+            diag.style.display = "block";
+            diag.style.background = "rgba(217, 119, 6, 0.9)";
+            diag.style.color = "#000";
+            diag.textContent = "⚠️ Video má zvuk, ale obraz je v kodeku HEVC (H.265), ktorý Chrome na PC neukáže. Ulož ho v CapCute alebo mobile ako H.264.";
+          }
+        });
+
+        frame.insertBefore(freshVid, frame.firstChild);
+
+        setTimeout(function() {
+          var p = freshVid.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function() {
+              // Ak prehliadač vyžaduje kliknutie, spustí sa pri prvom dotyku
+              document.body.addEventListener("click", function() { freshVid.play(); }, { once: true });
+            });
+          }
+        }, 80);
+      };
+    })();
+  </script>
 </body>
 </html>
