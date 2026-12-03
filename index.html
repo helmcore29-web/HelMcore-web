@@ -12,18 +12,15 @@
     :root {
       --bg-dark: #07080b;
       --bg-panel: #10131a;
-      --bg-cell: #141822;
-      --sepia-bg: #14100c;
-      --copper: #c07a3e;
-      --copper-dim: rgba(192, 122, 62, 0.28);
+      --bg-cell: rgba(17, 21, 30, 0.76);
+      --copper: #c87d3b;
+      --copper-dim: rgba(200, 125, 59, 0.32);
       --gold: #d4af37;
-      --gold-bright: #f0cf65;
+      --gold-bright: #f5d76e;
       --ajax-black: #030405;
-      --ajax-steel: #e5e7eb;
-      --ajax-border: #27272a;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --border: #222836;
+      --border: #242b3a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +36,7 @@
 
     .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; width: 100%; }
 
-    /* HORNÁ NAVIGÁCIA + TOP INFO PÁS */
+    /* HORNÝ KONTAKTNÝ PÁS & NAVIGÁCIA */
     .top-infobar {
       background: #030406;
       border-bottom: 1px solid rgba(212, 175, 55, 0.15);
@@ -60,7 +57,7 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(7, 8, 11, 0.95);
+      background: rgba(7, 8, 11, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(212, 175, 55, 0.3);
     }
@@ -79,8 +76,8 @@
       cursor: pointer;
     }
     .brand-logo {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       object-fit: contain;
       border-radius: 8px;
       border: 1px solid var(--gold);
@@ -142,7 +139,6 @@
       cursor: pointer;
     }
 
-    /* SYSTÉM SAMOSTATNÝCH OBRAZOVIEK (ŽIADNE SKROLOVANIE VŠETKÉHO NARAZ) */
     main { flex: 1; }
     .view-page {
       display: none;
@@ -155,132 +151,202 @@
     }
 
     /* =====================================================================
-       OBRAZOVKA 1: HISTORICKÝ VRCH -> PRECHOD DO MODERNÝCH BUNIEK
+       OBRAZOVKA 1A: VRCH S IZOLÁTORMI A VODIČMI POD PRÚDOM V POZADÍ
        ===================================================================== */
     .history-hero {
       position: relative;
       background:
-        radial-gradient(circle at 50% 18%, rgba(192, 122, 62, 0.18) 0%, rgba(20, 16, 12, 0.96) 65%, #0a0c10 100%);
+        radial-gradient(circle at 78% 38%, rgba(212, 155, 55, 0.16) 0%, rgba(18, 14, 10, 0.92) 52%, #080a0e 100%);
       border-bottom: 1px solid var(--copper-dim);
-      padding: 64px 0 54px;
+      padding: 74px 0 66px;
       overflow: hidden;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
     }
-    /* Stará patentová mriežka na vrchu */
+
     .history-hero::before {
       content: "";
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(192, 122, 62, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(192, 122, 62, 0.06) 1px, transparent 1px);
-      background-size: 48px 48px;
+        linear-gradient(rgba(192, 122, 62, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(192, 122, 62, 0.045) 1px, transparent 1px);
+      background-size: 52px 52px;
       pointer-events: none;
+    }
+
+    /* SCÉNA PORCELÁNOVÝCH IZOLÁTOROV A VODIČOV V ÚZADÍ */
+    .powerline-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .powerline-backdrop svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Animácia pretekajúceho prúdu vo vodičoch */
+    .wire-base {
+      fill: none;
+      stroke: #7c4d25;
+      stroke-width: 2.6;
+      opacity: 0.72;
+    }
+    .wire-glow {
+      fill: none;
+      stroke: #d4af37;
+      stroke-width: 4.5;
+      opacity: 0.18;
+      filter: blur(3px);
+    }
+    .wire-current {
+      fill: none;
+      stroke: url(#currentGrad);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 95 290;
+      animation: currentFlow 3.4s linear infinite;
+      filter: drop-shadow(0 0 6px #f5d76e);
+    }
+    .wire-current.phase-2 {
+      stroke-dasharray: 75 310;
+      animation-duration: 4.1s;
+      animation-delay: -1.3s;
+    }
+    .wire-current.phase-3 {
+      stroke-dasharray: 110 330;
+      animation-duration: 3.7s;
+      animation-delay: -2.4s;
+    }
+    @keyframes currentFlow {
+      from { stroke-dashoffset: 770; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .clamp-spark {
+      animation: pulseSpark 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseSpark {
+      0%, 100% { opacity: 0.35; r: 4; }
+      50% { opacity: 0.95; r: 6.5; }
+    }
+
+    .history-content-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 740px;
+      background: linear-gradient(90deg, rgba(8, 10, 14, 0.86) 0%, rgba(8, 10, 14, 0.68) 78%, rgba(8, 10, 14, 0.15) 100%);
+      padding: 18px 24px 18px 0;
+      border-radius: 10px;
     }
 
     .patent-stamp {
       display: inline-block;
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 12px;
-      letter-spacing: 2.2px;
+      font-size: 11.5px;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      color: #e2a76f;
+      color: #e6ad73;
       border: 1px solid var(--copper-dim);
-      background: rgba(20, 14, 10, 0.75);
+      background: rgba(18, 13, 9, 0.85);
       padding: 6px 14px;
       border-radius: 3px;
-      margin-bottom: 20px;
-    }
-
-    .history-layout {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 42px;
-      align-items: center;
+      margin-bottom: 18px;
     }
 
     .history-title {
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: clamp(28px, 4.2vw, 48px);
+      font-size: clamp(30px, 4.3vw, 50px);
       font-weight: 700;
-      line-height: 1.15;
-      color: #f5ebe0;
+      line-height: 1.14;
+      color: #f7efe6;
       margin-bottom: 18px;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.9);
     }
     .history-title span {
-      color: #e2a76f;
+      color: #e8b074;
       font-style: italic;
     }
 
     .history-story {
       font-size: 16px;
-      color: #d6ccc2;
-      margin-bottom: 22px;
+      color: #dfd6ce;
+      margin-bottom: 24px;
       border-left: 3px solid var(--copper);
       padding-left: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
 
     .era-milestones {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-top: 24px;
+      margin-top: 22px;
     }
     .mile-box {
-      background: rgba(12, 9, 7, 0.7);
+      background: rgba(12, 10, 9, 0.82);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--copper-dim);
-      padding: 12px;
+      padding: 13px;
       border-radius: 6px;
     }
     .mile-box .yr {
       font-family: Georgia, serif;
-      color: #e2a76f;
+      color: #e8b074;
       font-weight: 700;
       font-size: 15px;
       display: block;
     }
-    .mile-box p { font-size: 12px; color: #b8aba0; margin-top: 4px; }
+    .mile-box p { font-size: 12.5px; color: #c4b8ad; margin-top: 5px; }
 
-    /* HISTORICKO-MODERNÝ EMBLÉM S TVOJÍM LOGOM */
-    .vintage-frame {
-      background: linear-gradient(160deg, #1b140e 0%, #0b0d12 100%);
-      border: 1px solid var(--copper);
-      outline: 4px double rgba(212, 175, 55, 0.25);
-      outline-offset: -10px;
-      border-radius: 12px;
-      padding: 32px 24px;
-      text-align: center;
+    /* =====================================================================
+       OBRAZOVKA 1B & 1C: SPODNÁ ČASŤ S LOGOM HELMCORE V ÚZADÍ POD BUNKAMI
+       ===================================================================== */
+    .lower-showcase-zone {
       position: relative;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75);
-    }
-    .vintage-frame img.main-helm-logo {
-      width: 180px;
-      height: 180px;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 2px solid var(--gold);
-      background: #000;
-      box-shadow: 0 0 32px rgba(212, 175, 55, 0.25);
-      margin-bottom: 14px;
-    }
-    .vintage-quote {
-      font-family: Georgia, serif;
-      font-style: italic;
-      font-size: 13.5px;
-      color: #d6ccc2;
-      margin-bottom: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 54%, rgba(212, 175, 55, 0.09) 0%, #090b10 68%);
     }
 
-    /* PRECHODOVÝ MOST DO SÚČASNOSTI */
+    /* TVOJE LOGO HELMCORE VO VODOTLAČI V ÚZADÍ ROZPISU */
+    .cells-bg-watermark {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(620px, 86vw);
+      height: min(620px, 86vw);
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cells-bg-watermark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.22;
+      filter: drop-shadow(0 0 45px rgba(212, 175, 55, 0.28));
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 48%, rgba(0,0,0,0) 76%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 48%, rgba(0,0,0,0) 76%);
+    }
+
     .evolution-bridge {
-      background: linear-gradient(180deg, #0a0c10 0%, #0d111a 100%);
-      padding: 34px 0 18px;
+      position: relative;
+      z-index: 2;
+      padding: 36px 0 20px;
       text-align: center;
     }
     .bridge-line {
       width: 2px;
-      height: 44px;
+      height: 42px;
       background: linear-gradient(180deg, var(--copper), var(--gold));
       margin: 0 auto 14px;
     }
@@ -296,8 +362,11 @@
       margin: 6px auto 0;
     }
 
-    /* MRIEŽKA MODERNÝCH TECHNOLOGICKÝCH BUNIEK (ROZCESTNÍK) */
-    .cells-section { padding: 28px 0 64px; }
+    .cells-section {
+      position: relative;
+      z-index: 2;
+      padding: 24px 0 68px;
+    }
     .cells-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
@@ -305,7 +374,8 @@
     }
     .tech-cell {
       background: var(--bg-cell);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
       border-radius: 12px;
       padding: 24px;
       cursor: pointer;
@@ -326,8 +396,8 @@
     .tech-cell:hover {
       transform: translateY(-4px);
       border-color: var(--gold);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      background: #191f2d;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      background: rgba(23, 29, 42, 0.86);
     }
     .cell-code {
       font-size: 11px;
@@ -338,7 +408,7 @@
       margin-bottom: 8px;
     }
     .tech-cell h3 { font-size: 20px; margin-bottom: 8px; color: #fff; }
-    .tech-cell p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .tech-cell p { font-size: 13.5px; color: #d1d5db; margin-bottom: 18px; }
     .cell-enter {
       display: inline-flex;
       align-items: center;
@@ -348,9 +418,8 @@
       color: var(--gold);
     }
 
-    /* ŠPECIÁLNA BUNKA 06: TAKTICKÁ AUTORITA / CERTIFIKÁTY */
     .tech-cell.authority-cell {
-      background: linear-gradient(145deg, #050507 0%, #111318 100%);
+      background: rgba(8, 9, 12, 0.84);
       border: 1px solid #52525b;
     }
     .tech-cell.authority-cell::before {
@@ -362,7 +431,7 @@
     }
 
     /* =====================================================================
-       OBRAZOVKA 2: SAMOSTATNÝ DETAIL ZVOLENEJ BUNKY / SLUŽBY
+       OSTATNÉ OBRAZOVKY (DETAIL BUNKY, CERTIFIKÁTY AJAX, GALÉRIA, KONTAKT)
        ===================================================================== */
     .cell-detail-wrap { padding: 44px 0 64px; }
     .cell-switcher-pills {
@@ -413,9 +482,6 @@
       justify-content: space-between;
     }
 
-    /* =====================================================================
-       OBRAZOVKA 3: CERTIFIKÁTY & AUTORITA ("AJAX TACTICAL ARREST" REŽIM)
-       ===================================================================== */
     .tactical-vault {
       background: var(--ajax-black);
       min-height: 82vh;
@@ -470,7 +536,6 @@
       margin-bottom: 34px;
     }
 
-    /* KARTY CERTIFIKÁTOV V ŠTÝLE AJAX SYSTEMS */
     .cert-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -527,17 +592,8 @@
       color: var(--gold);
       border-color: var(--gold);
     }
-    .ajax-cert-card h3 {
-      font-size: 19px;
-      color: #fff;
-      margin-bottom: 8px;
-      font-weight: 800;
-    }
-    .ajax-cert-card p {
-      font-size: 13.5px;
-      color: #a1a1aa;
-      margin-bottom: 18px;
-    }
+    .ajax-cert-card h3 { font-size: 19px; color: #fff; margin-bottom: 8px; font-weight: 800; }
+    .ajax-cert-card p { font-size: 13.5px; color: #a1a1aa; margin-bottom: 18px; }
     .cert-meta {
       font-family: monospace;
       font-size: 11.5px;
@@ -562,9 +618,6 @@
     }
     .cert-preview-btn:hover { background: #fff; color: #000; border-color: #fff; }
 
-    /* =====================================================================
-       OBRAZOVKA 4 & 5: GALÉRIA REALIZÁCIÍ A KONTAKT / DOPYT
-       ===================================================================== */
     .page-pad { padding: 48px 0 68px; }
     .gal-grid {
       display: grid;
@@ -625,7 +678,6 @@
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
 
-    /* LIGHTBOX PRE ZVÄČŠENIE SKUTOČNÉHO CERTIFIKÁTU */
     .cert-modal {
       display: none;
       position: fixed;
@@ -657,8 +709,12 @@
     }
 
     @media (max-width: 880px) {
-      .history-layout, .detail-card, .contact-split { grid-template-columns: 1fr; }
+      .detail-card, .contact-split { grid-template-columns: 1fr; }
       .era-milestones { grid-template-columns: 1fr; }
+      .history-content-wrap {
+        background: rgba(8, 10, 14, 0.82);
+        padding: 18px;
+      }
     }
   </style>
 </head>
@@ -672,7 +728,7 @@
     </div>
   </div>
 
-  <!-- HLAVNÁ NAVIGÁCIA (SAMOSTATNÉ SEKČNÉ STRÁNKY) -->
+  <!-- HLAVNÁ NAVIGÁCIA -->
   <header class="navbar">
     <div class="container nav-inner">
       <div class="brand-box" onclick="openPage('home')">
@@ -703,130 +759,216 @@
   <main>
 
     <!-- ===================================================================
-         STRÁNKA 1: ÚVOD (VRCH = HISTÓRIA & NOSTALGIA -> SPODOK = BUNKY)
+         STRÁNKA 1: ÚVOD
          =================================================================== -->
     <section id="page-home" class="view-page active">
 
-      <!-- 1A. HISTORICKÝ VRCH -->
+      <!-- 1A. HISTORICKÝ VRCH S IZOLÁTORMI A ŽIVÝMI VODIČMI V ÚZADÍ (BEZ LOGA VPRAVO) -->
       <div class="history-hero">
-        <div class="container history-layout">
-          <div>
-            <div class="patent-stamp">⚙ Tradícia elektrotechnického remesla • Od éry prvých rozvodní</div>
+
+        <!-- VEKTOROVÁ SCÉNA: PORCELÁNOVÉ IZOLÁTORY NA TRAVERZE + VODIČE POD PRÚDOM -->
+        <div class="powerline-backdrop" aria-hidden="true">
+          <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="currentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c87d3b" stop-opacity="0" />
+                <stop offset="50%" stop-color="#ffe58f" stop-opacity="1" />
+                <stop offset="85%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="100%" stop-color="#d4af37" stop-opacity="0" />
+              </linearGradient>
+
+              <linearGradient id="ceramicBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3f3731" />
+                <stop offset="35%" stop-color="#8c7d70" />
+                <stop offset="65%" stop-color="#cbbba8" />
+                <stop offset="100%" stop-color="#2c2520" />
+              </linearGradient>
+
+              <linearGradient id="steelBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3a404d" />
+                <stop offset="50%" stop-color="#1c2029" />
+                <stop offset="100%" stop-color="#0d0f14" />
+              </linearGradient>
+
+              <!-- Komponent jedného rebrovaného porcelánového izolátora -->
+              <g id="porcelainInsulator">
+                <!-- Oceľový tŕň -->
+                <rect x="-5" y="58" width="10" height="34" fill="#2b303a" stroke="#525b6e" stroke-width="1" />
+                <rect x="-11" y="84" width="22" height="6" rx="1" fill="#475063" />
+                <!-- Rebrá (zvončeky) porcelánového izolátora -->
+                <ellipse cx="0" cy="56" rx="24" ry="7" fill="url(#ceramicBody)" stroke="#1f1a17" stroke-width="1" />
+                <path d="M -22 44 C -26 54, 26 54, 22 44 Z" fill="url(#ceramicBody)" />
+                <ellipse cx="0" cy="40" rx="30" ry="8.5" fill="url(#ceramicBody)" stroke="#1f1a17" stroke-width="1" />
+                <path d="M -26 26 C -32 38, 32 38, 26 26 Z" fill="url(#ceramicBody)" />
+                <ellipse cx="0" cy="22" rx="34" ry="9.5" fill="url(#ceramicBody)" stroke="#1f1a17" stroke-width="1" />
+                <!-- Horná hlavica a medená svorka vodiča -->
+                <ellipse cx="0" cy="10" rx="18" ry="6" fill="url(#ceramicBody)" stroke="#1f1a17" stroke-width="1" />
+                <rect x="-12" y="0" width="24" height="7" rx="3" fill="#b87333" stroke="#f5d76e" stroke-width="0.9" />
+              </g>
+            </defs>
+
+            <!-- VZDIALENÁ KONZOLA VĽAVO (JEMNÁ HĹBKA V POZADÍ) -->
+            <g transform="translate(155, 92) scale(0.58)" opacity="0.32">
+              <rect x="85" y="75" width="18" height="480" fill="url(#steelBeam)" />
+              <rect x="-40" y="86" width="280" height="14" rx="2" fill="url(#steelBeam)" stroke="#4b5563" stroke-width="1" />
+              <use href="#porcelainInsulator" x="-10" y="0" />
+              <use href="#porcelainInsulator" x="95" y="0" />
+              <use href="#porcelainInsulator" x="200" y="0" />
+            </g>
+
+            <!-- VODIČE (ZAVESENÉ LANÁ CEZ CELÚ ŠÍRKU OBRAZOVKY) -->
+            <!-- Vodič 1 (horný / ľavý) -->
+            <path class="wire-glow" d="M -60 65 Q 80 120 149 94 Q 560 275 985 153 Q 1230 225 1510 115" />
+            <path class="wire-base" d="M -60 65 Q 80 120 149 94 Q 560 275 985 153 Q 1230 225 1510 115" />
+            <path class="wire-current" d="M -60 65 Q 80 120 149 94 Q 560 275 985 153 Q 1230 225 1510 115" />
+
+            <!-- Vodič 2 (stredný) -->
+            <path class="wire-glow" d="M -60 95 Q 95 140 210 94 Q 630 305 1135 133 Q 1310 195 1510 105" />
+            <path class="wire-base" d="M -60 95 Q 95 140 210 94 Q 630 305 1135 133 Q 1310 195 1510 105" />
+            <path class="wire-current phase-2" d="M -60 95 Q 95 140 210 94 Q 630 305 1135 133 Q 1310 195 1510 105" />
+
+            <!-- Vodič 3 (pravý / spodný) -->
+            <path class="wire-glow" d="M -60 128 Q 115 165 271 94 Q 700 338 1285 113 Q 1390 155 1510 95" />
+            <path class="wire-base" d="M -60 128 Q 115 165 271 94 Q 700 338 1285 113 Q 1390 155 1510 95" />
+            <path class="wire-current phase-3" d="M -60 128 Q 115 165 271 94 Q 700 338 1285 113 Q 1390 155 1510 95" />
+
+            <!-- HLAVNÁ KONZOLA S PORCELÁNOVÝMI IZOLÁTORMI VPRAVO -->
+            <g opacity="0.92">
+              <!-- Zvislý priehradový stĺp -->
+              <rect x="1122" y="160" width="26" height="430" fill="url(#steelBeam)" stroke="#3f4756" stroke-width="1.2" />
+              <!-- Šikmé vzpery traverzy -->
+              <line x1="1015" y1="242" x2="1124" y2="330" stroke="#2d3340" stroke-width="8" />
+              <line x1="1255" y1="205" x2="1146" y2="330" stroke="#2d3340" stroke-width="8" />
+              <!-- Oceľová traverza (mierna perspektíva) -->
+              <polygon points="945,240 1335,180 1335,198 945,258" fill="url(#steelBeam)" stroke="#525c70" stroke-width="1.3" />
+
+              <!-- 3 detailné porcelánové izolátory osadené na traverze -->
+              <use href="#porcelainInsulator" transform="translate(985, 150) scale(1.05)" />
+              <use href="#porcelainInsulator" transform="translate(1135, 130) scale(1.08)" />
+              <use href="#porcelainInsulator" transform="translate(1285, 110) scale(1.05)" />
+
+              <!-- Jemná elektrická žiara na medených svorkách izolátorov -->
+              <circle class="clamp-spark" cx="985" cy="153" r="5" fill="#ffe58f" filter="blur(2px)" />
+              <circle class="clamp-spark" cx="1135" cy="133" r="5" fill="#ffe58f" filter="blur(2px)" />
+              <circle class="clamp-spark" cx="1285" cy="113" r="5" fill="#ffe58f" filter="blur(2px)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- TEXTOVÁ ČASŤ NA ĽAVEJ STRANE (ZACHOVANÉ KONTÚRY, OPRAVENÝ TEXT) -->
+        <div class="container">
+          <div class="history-content-wrap">
+            <div class="patent-stamp">⚙ Korene elektrotechnického remesla • Od prvých rozvodní po dnešok</div>
             <h1 class="history-title">
               Keď mala meď váhu a za každý spoj <span>ručil majster menom.</span>
             </h1>
             <p class="history-story">
-              Pred vyše storočím sa na rysovacích doskách zrodila éra viacfázového prúdu. Neboli žiadne plasty ani skratky – len čistá meď, porcelánové izolátory, presný výkres a rukopis majstra, ktorý vedel, že elektrina neodpúšťa lajdáckosť. Na tejto starej škole poctivej roboty staviame v <strong>HelMcore</strong> dodnes.
+              V časoch prvých elektrární a rozvodní neexistovali lacné skratky. Základom bol poctivý porcelánový izolátor, masívna meď, liatinová skriňa a pevne dotiahnutý kontakt bez prechodového odporu. Elektrina neodpúšťala chyby vtedy a neodpúšťa ich ani dnes – na tejto starej škole poctivej roboty staviame v <strong>HelMcore</strong> každú zákazku.
             </p>
 
             <div class="era-milestones">
               <div class="mile-box">
-                <span class="yr">1888 • Korene</span>
-                <p>Prvé trojfázové schémy, medené prípojnice a fyzikálny poriadok.</p>
+                <span class="yr">Korene fachu</span>
+                <p>Porcelánové izolátory, poctivo dimenzované prierezy a masívne prípojnice bez kompromisov.</p>
               </div>
               <div class="mile-box">
-                <span class="yr">Poctivý grunt</span>
-                <p>Pevne dotiahnutá svorka, čistá trasa a rozvádzač vyviazaný s pravítkom.</p>
+                <span class="yr">Čistý rukopis</span>
+                <p>Pevný spoj, presné meranie a rozvádzač vyviazaný tak, aby dával zmysel aj o dvadsať rokov.</p>
               </div>
               <div class="mile-box">
                 <span class="yr">Dnes • HelMcore</span>
-                <p>Rovnaká disciplína prenesená do optiky, EPS, smart budov a taktickej bezpečnosti.</p>
+                <p>Rovnaká disciplína prenesená do silnoprúdu, EPS, HVI bleskozvodov, optiky a zabezpečenia.</p>
               </div>
             </div>
           </div>
-
-          <!-- ORIGINÁLNE LOGO HELMCORE V HISTORICKOM RÁME -->
-          <div class="vintage-frame">
-            <img
-              src="logo.png.webp"
-              onerror="this.onerror=null;this.src='https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp';"
-              alt="HelMcore s. r. o."
-              class="main-helm-logo"
-            />
-            <p class="vintage-quote">
-              „Technológie skočili o sto rokov dopredu. Zákon čistého spoja a bezpečnosti sa nezmenil ani o milimeter.“
-            </p>
-            <div style="font-size:12px; color:var(--gold); font-weight:700; letter-spacing:1px;">
-              HELMCORE S. R. O. • KOŠICE & VÝCHODNÉ SLOVENSKO
-            </div>
-          </div>
         </div>
       </div>
 
-      <!-- 1B. PRECHOD Z HISTÓRIE DO MODERNÝCH BUNIEK -->
-      <div class="evolution-bridge">
-        <div class="container">
-          <div class="bridge-line"></div>
-          <h2>Vstúpte do moderných <span>technologických buniek HelMcore</span></h2>
-          <p>Vyberte si presnú oblasť svojho projektu – každá bunka otvorí samostatnú špecializovanú sekciu bez zbytočného blúdenia po stránke.</p>
+      <!-- 1B + 1C. SPODNÁ ČASŤ S TVOJÍM LOGOM HELMCORE V ÚZADÍ POD ROZPISOM BUNIEK -->
+      <div class="lower-showcase-zone">
+
+        <!-- TVOJE LOGO HELMCORE VO VODOTLAČI UPROSTRED POZADIA -->
+        <div class="cells-bg-watermark" aria-hidden="true">
+          <img
+            src="logo.png.webp"
+            onerror="this.onerror=null;this.src='https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp';"
+            alt=""
+          />
         </div>
-      </div>
 
-      <!-- 1C. ROZCESTNÍK 6 BUNIEK -->
-      <div class="cells-section">
-        <div class="container cells-grid">
-
-          <div class="tech-cell" onclick="openCellDetail('silnoprud')">
-            <div>
-              <div class="cell-code">Bunka 01 // Silnoprúd & Výroba</div>
-              <h3>Elektroinštalácie, NN prípojky & Rozvádzače</h3>
-              <p>Kompletné rozvody pre haly, prevádzky a rodinné domy. Vlastná výroba rozvádzačov s kusovou skúškou, schémou a QR pasportom.</p>
-            </div>
-            <span class="cell-enter">Otvoriť bunku Silnoprúd →</span>
+        <div class="evolution-bridge">
+          <div class="container">
+            <div class="bridge-line"></div>
+            <h2>Čo riešime dnes — <span>technologické bunky HelMcore</span></h2>
+            <p>Vyberte si presnú oblasť svojho projektu – každá bunka otvorí samostatnú špecializovanú sekciu bez zbytočného blúdenia po stránke.</p>
           </div>
-
-          <div class="tech-cell" onclick="openCellDetail('bleskozvody')">
-            <div>
-              <div class="cell-code">Bunka 02 // Ochrana & Energia</div>
-              <h3>Bleskozvody (HVI vodiče) & Fotovoltika</h3>
-              <p>Aktívna a pasívna ochrana stavieb pred bleskom vrátane izolovaných HVI zvodov, kontroly uzemnenia a montáže FTV elektrární.</p>
-            </div>
-            <span class="cell-enter">Otvoriť bunku HVI & FTV →</span>
-          </div>
-
-          <div class="tech-cell" onclick="openCellDetail('security')">
-            <div>
-              <div class="cell-code">Bunka 03 // Taktické zabezpečenie</div>
-              <h3>Zabezpečovacie systémy Ajax, Kamery & VTO</h3>
-              <p>Certifikovaná montáž bezdrôtových a hybridných systémov EZS Ajax, IP kamier Dahua a prístupových videovrátnikov.</p>
-            </div>
-            <span class="cell-enter">Otvoriť bunku Bezpečnosť →</span>
-          </div>
-
-          <div class="tech-cell" onclick="openCellDetail('fire')">
-            <div>
-              <div class="cell-code">Bunka 04 // Požiarna bezpečnosť</div>
-              <h3>Systémy EPS Aritech, HSP, CBS & Servis</h3>
-              <p>Elektrická požiarna signalizácia, hlasová signalizácia požiaru, odvetranie únikových ciest a zákonné štvrťročné/ročné kontroly.</p>
-            </div>
-            <span class="cell-enter">Otvoriť bunku EPS & HSP →</span>
-          </div>
-
-          <div class="tech-cell" onclick="openCellDetail('smart')">
-            <div>
-              <div class="cell-code">Bunka 05 // Dáta & Automatizácia</div>
-              <h3>Smart inštalácie Ampio / DALI & Optika</h3>
-              <p>Inteligentné riadenie budov, zbernicové osvetlenie DALI, vyväzovanie dátových RACKov a zváranie optických vlákien.</p>
-            </div>
-            <span class="cell-enter">Otvoriť bunku Smart & Optika →</span>
-          </div>
-
-          <!-- ŠPECIÁLNA BUNKA PRECHODU NA CERTIFIKÁTY -->
-          <div class="tech-cell authority-cell" onclick="openPage('certs')">
-            <div>
-              <div class="cell-code" style="color:#fff;">Bunka 06 // Bezpečnostná previerka</div>
-              <h3>🛡️ Certifikáty, VTZ & Autorita (Ajax štandard)</h3>
-              <p>Tu končí nostalgia a nastupujú paragrafy: certifikácia Ajax Systems, oprávnenie VTZ, § 23, Aritech EPS a systémová integrácia.</p>
-            </div>
-            <span class="cell-enter" style="color:#fff;">Overiť certifikáty HelMcore →</span>
-          </div>
-
         </div>
+
+        <div class="cells-section">
+          <div class="container cells-grid">
+
+            <div class="tech-cell" onclick="openCellDetail('silnoprud')">
+              <div>
+                <div class="cell-code">Bunka 01 // Silnoprúd & Výroba</div>
+                <h3>Elektroinštalácie, NN prípojky & Rozvádzače</h3>
+                <p>Kompletné rozvody pre haly, prevádzky a rodinné domy. Vlastná výroba rozvádzačov s kusovou skúškou, schémou a QR pasportom.</p>
+              </div>
+              <span class="cell-enter">Otvoriť bunku Silnoprúd →</span>
+            </div>
+
+            <div class="tech-cell" onclick="openCellDetail('bleskozvody')">
+              <div>
+                <div class="cell-code">Bunka 02 // Ochrana & Energia</div>
+                <h3>Bleskozvody (HVI vodiče) & Fotovoltika</h3>
+                <p>Aktívna a pasívna ochrana stavieb pred bleskom vrátane izolovaných HVI zvodov, kontroly uzemnenia a montáže FTV elektrární.</p>
+              </div>
+              <span class="cell-enter">Otvoriť bunku HVI & FTV →</span>
+            </div>
+
+            <div class="tech-cell" onclick="openCellDetail('security')">
+              <div>
+                <div class="cell-code">Bunka 03 // Taktické zabezpečenie</div>
+                <h3>Zabezpečovacie systémy Ajax, Kamery & VTO</h3>
+                <p>Certifikovaná montáž bezdrôtových a hybridných systémov EZS Ajax, IP kamier Dahua a prístupových videovrátnikov.</p>
+              </div>
+              <span class="cell-enter">Otvoriť bunku Bezpečnosť →</span>
+            </div>
+
+            <div class="tech-cell" onclick="openCellDetail('fire')">
+              <div>
+                <div class="cell-code">Bunka 04 // Požiarna bezpečnosť</div>
+                <h3>Systémy EPS Aritech, HSP, CBS & Servis</h3>
+                <p>Elektrická požiarna signalizácia, hlasová signalizácia požiaru, odvetranie únikových ciest a zákonné štvrťročné/ročné kontroly.</p>
+              </div>
+              <span class="cell-enter">Otvoriť bunku EPS & HSP →</span>
+            </div>
+
+            <div class="tech-cell" onclick="openCellDetail('smart')">
+              <div>
+                <div class="cell-code">Bunka 05 // Dáta & Automatizácia</div>
+                <h3>Smart inštalácie Ampio / DALI & Optika</h3>
+                <p>Inteligentné riadenie budov, zbernicové osvetlenie DALI, vyväzovanie dátových RACKov a zváranie optických vlákien.</p>
+              </div>
+              <span class="cell-enter">Otvoriť bunku Smart & Optika →</span>
+            </div>
+
+            <div class="tech-cell authority-cell" onclick="openPage('certs')">
+              <div>
+                <div class="cell-code" style="color:#fff;">Bunka 06 // Bezpečnostná previerka</div>
+                <h3>🛡️ Certifikáty, VTZ & Autorita (Ajax štandard)</h3>
+                <p>Tu končí nostalgia a nastupujú paragrafy: certifikácia Ajax Systems, oprávnenie VTZ, § 23, Aritech EPS a systémová integrácia.</p>
+              </div>
+              <span class="cell-enter" style="color:#fff;">Overiť certifikáty HelMcore →</span>
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </section>
 
     <!-- ===================================================================
-         STRÁNKA 2: SAMOSTATNÉ TECHNOLOGICKÉ BUNKY (DETAIL BEZ DLHÉHO SKROLU)
+         STRÁNKA 2: SAMOSTATNÉ TECHNOLOGICKÉ BUNKY
          =================================================================== -->
     <section id="page-cells" class="view-page">
       <div class="container cell-detail-wrap">
@@ -847,7 +989,7 @@
     </section>
 
     <!-- ===================================================================
-         STRÁNKA 3: CERTIFIKÁTY & AUTORITA (ŠTÝL AJAX – NEKOMPROMISNÝ REŠPEKT)
+         STRÁNKA 3: CERTIFIKÁTY & AUTORITA (ŠTÝL AJAX)
          =================================================================== -->
     <section id="page-certs" class="view-page tactical-vault">
       <div class="container">
@@ -863,8 +1005,6 @@
         </div>
 
         <div class="cert-grid">
-
-          <!-- KARTA 1: AJAX SYSTEMS -->
           <div class="ajax-cert-card">
             <div>
               <div class="cert-top-row">
@@ -882,7 +1022,6 @@
             </div>
           </div>
 
-          <!-- KARTA 2: VTZ & § 23 -->
           <div class="ajax-cert-card gold-tier">
             <div>
               <div class="cert-top-row">
@@ -900,7 +1039,6 @@
             </div>
           </div>
 
-          <!-- KARTA 3: EPS ARITECH / HSP -->
           <div class="ajax-cert-card">
             <div>
               <div class="cert-top-row">
@@ -908,7 +1046,7 @@
                 <span class="cert-verified">FIRE SAFETY CERTIFIED</span>
               </div>
               <h3>Elektrická požiarna signalizácia & Kontroly</h3>
-              <p>Certifikácia na montáž, programovanie požiarnych náväzností, uvádzanie do prevádzky a vykonávanie štvrťročných a ročných kontrol podľa vyhl. MV SR č. 726/2002 Z. z.</p>
+              <p>Certifikácia na montáž, programovanie požiarnych náväzností, uvádzanie do prevádzky a vykonávanie štvrťročních a ročných kontrol podľa vyhl. MV SR č. 726/2002 Z. z.</p>
             </div>
             <div>
               <div class="cert-meta">NORMA: VYHL. MV SR Č. 726/2002 Z. Z.<br/>SYSTÉMY: EPS ARITECH, HSP, ODVETRANIE ÚNIKOVÝCH CIEST</div>
@@ -918,7 +1056,6 @@
             </div>
           </div>
 
-          <!-- KARTA 4: AMPIO / DALI / OPTIKA -->
           <div class="ajax-cert-card">
             <div>
               <div class="cert-top-row">
@@ -935,7 +1072,6 @@
               </button>
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -976,7 +1112,7 @@
     </section>
 
     <!-- ===================================================================
-         STRÁNKA 5: KONTAKT & KONFIGURÁTOR DOPYTU
+         STRÁNKA 5: KONTAKT & DOPYT
          =================================================================== -->
     <section id="page-contact" class="view-page page-pad">
       <div class="container">
@@ -1032,7 +1168,6 @@
 
   </main>
 
-  <!-- MODAL NA ZOBRAZENIE ORIGINÁLNEHO SKENU CERTIFIKÁTU -->
   <div class="cert-modal" id="certModal" onclick="closeCertModal()">
     <div class="cert-modal-box" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -1041,8 +1176,8 @@
       </div>
       <img id="modalCertImg" src="" alt="Sken certifikátu" style="max-height:65vh; max-width:100%; border:1px solid #333; border-radius:6px; margin-bottom:12px;" onerror="this.style.display='none'; document.getElementById('modalCertFallback').style.display='block';" />
       <div id="modalCertFallback" style="display:none; padding:28px; border:1px dashed var(--gold); border-radius:8px; background:#0d0f14; margin-bottom:12px;">
-        <div style="color:var(--gold); font-weight:800; margin-bottom:6px;">Pripravené pre tvoj originálny sken certifikátu z Webnode</div>
-        <div style="font-size:13px; color:var(--muted);">Stačí do priečinka nahrať obrázok tohto certifikátu pod názvom <code id="modalFileHint" style="color:#fff;">cert-ajax.jpg</code> a zobrazí sa priamo tu na celú obrazovku.</div>
+        <div style="color:var(--gold); font-weight:800; margin-bottom:6px;">Pripravené pre tvoj originálny sken certifikátu</div>
+        <div style="font-size:13px; color:var(--muted);">Stačí do repozitára nahrať obrázok tohto certifikátu pod názvom <code id="modalFileHint" style="color:#fff;">cert-ajax.jpg</code> a zobrazí sa priamo tu na celú obrazovku.</div>
       </div>
       <p id="modalCertDesc" style="font-size:13.5px; color:#a1a1aa;"></p>
     </div>
