@@ -2407,5 +2407,41 @@
       });
     })();
   </script>
+<!-- KROK 5: GLOBÁLNA ZMENA E-MAILU NA helmcore.29@gmail.com -->
+  <script>
+    (function updateEmailEverywhere() {
+      var newMail = "helmcore.29@gmail.com";
+
+      // 1. Prepíše všetky viditeľné e-mailové odkazy (horná lišta + Kontakt)
+      document.querySelectorAll('a[href^="mailto:"]').forEach(function(link) {
+        link.href = "mailto:" + newMail;
+        if (link.textContent.indexOf("@") !== -1) {
+          link.textContent = newMail;
+        }
+      });
+
+      // 2. Prepojí odosielanie dopytového formulára na nový e-mail
+      window.sendHelMcoreDemand = function(e) {
+        e.preventDefault();
+        var chosen = Array.from(document.querySelectorAll("#demandChips .d-chip.selected"))
+          .map(function(c) { return c.textContent.trim(); }).join(", ");
+        var name = document.getElementById("fName").value.trim();
+        var phone = document.getElementById("fPhone").value.trim();
+        var loc = document.getElementById("fLoc").value.trim();
+        var note = document.getElementById("fNote").value.trim();
+
+        var subj = encodeURIComponent("Dopyt z webu HelMcore – " + name);
+        var body = encodeURIComponent(
+          "Dobrý deň,\n\nmám záujem o realizáciu / cenovú ponuku:\n" +
+          "• Oblasti: " + (chosen || "-") + "\n" +
+          "• Meno / Firma: " + name + "\n" +
+          "• Telefón: " + phone + "\n" +
+          "• Lokalita: " + (loc || "-") + "\n\n" +
+          "Popis:\n" + (note || "-")
+        );
+        window.location.href = "mailto:" + newMail + "?subject=" + subj + "&body=" + body;
+      };
+    })();
+  </script>
 </body>
 </html>
