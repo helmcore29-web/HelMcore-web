@@ -2294,5 +2294,118 @@
       };
     })();
   </script>
+<!-- VYLEPŠENIE KROK 4: CELÝ HEXAGON LOGA BEZ OREZANIA VO VŠETKÝCH BUNKÁCH AŽ PO KONTAKT -->
+  <style>
+    /* Príprava všetkých podstránok až po Kontakt pre pozadie s logom */
+    #page-cells,
+    #page-certs,
+    #page-gallery,
+    #page-contact {
+      position: relative !important;
+      overflow: hidden !important;
+    }
+
+    #page-certs > .container,
+    #page-gallery > .container,
+    #page-contact > .container {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Dvojvrstvové pozadie: jemná textúra do strán + ostré celé logo s celým hexagónom uprostred */
+    .hm-full-hex-bg {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 1 !important;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Rozostrená atmosféra po bokoch, aby nevznikla ostrá kocka na širokom monitore */
+    .hm-full-hex-bg .hm-aura {
+      position: absolute;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      object-fit: cover;
+      opacity: 0.24;
+      filter: blur(28px) brightness(0.95) saturate(1.15);
+    }
+
+    /* Samotné originálne logo – zmenšené tak, aby bol vždy vidieť CELÝ HEXAGON aj text */
+    .hm-full-hex-bg .hm-emblem {
+      position: relative;
+      z-index: 2;
+      width: min(460px, 78vw) !important;
+      height: min(460px, 76vh) !important;
+      max-height: 84% !important;
+      object-fit: contain !important;
+      opacity: 0.58 !important;
+      filter: brightness(1.2) contrast(1.15) drop-shadow(0 0 42px rgba(212, 175, 55, 0.45)) !important;
+      -webkit-mask-image: radial-gradient(closest-side, rgba(0,0,0,1) 74%, rgba(0,0,0,0) 100%) !important;
+      mask-image: radial-gradient(closest-side, rgba(0,0,0,1) 74%, rgba(0,0,0,0) 100%) !important;
+    }
+
+    /* Na úvode pri 8 kartách môže byť o kúsok väčšie, ale stále celý hexagon */
+    .lower-showcase-zone .hm-full-hex-bg .hm-emblem {
+      width: min(540px, 82vw) !important;
+      height: min(540px, 80vh) !important;
+    }
+
+    /* Polopriehľadné karty v Certifikátoch, Fotogalérii a Kontakte, aby logo čisto presvitalo */
+    .ajax-cert-card {
+      background: linear-gradient(165deg, rgba(12, 14, 19, 0.72) 0%, rgba(4, 5, 8, 0.82) 100%) !important;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .gal-card,
+    .contact-panel {
+      background: rgba(14, 18, 27, 0.68) !important;
+      backdrop-filter: blur(3.5px);
+      -webkit-backdrop-filter: blur(3.5px);
+    }
+  </style>
+
+  <script>
+    (function applyFullHexagonEverywhere() {
+      var logoSrc = "logo.png.webp";
+      var fallbackSrc = "https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp";
+
+      function buildHexMarkup() {
+        return (
+          '<img class="hm-aura" src="' + logoSrc + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\';" alt="" />' +
+          '<img class="hm-emblem" src="' + logoSrc + '" onerror="this.onerror=null;this.src=\'' + fallbackSrc + '\';" alt="" />'
+        );
+      }
+
+      // Odstránime staré orezané kontajnery z Úvodu a Technologických buniek
+      document.querySelectorAll(".cells-bg-watermark, .cells-page-bg-logo").forEach(function(el) {
+        el.remove();
+      });
+
+      // Vložíme celý neorezaný hexagon do Úvodu aj všetkých podstránok až po Kontakt
+      var targets = [
+        document.querySelector("#page-home .lower-showcase-zone"),
+        document.getElementById("page-cells"),
+        document.getElementById("page-certs"),
+        document.getElementById("page-gallery"),
+        document.getElementById("page-contact")
+      ];
+
+      targets.forEach(function(sec) {
+        if (!sec || sec.querySelector(".hm-full-hex-bg")) return;
+        var wrap = document.createElement("div");
+        wrap.className = "hm-full-hex-bg";
+        wrap.setAttribute("aria-hidden", "true");
+        wrap.innerHTML = buildHexMarkup();
+        sec.insertBefore(wrap, sec.firstChild);
+      });
+    })();
+  </script>
 </body>
 </html>
