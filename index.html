@@ -4167,5 +4167,72 @@
       }
     })();
   </script>
+<!-- KROK 9: OKAMŽITÉ OVERENIE HESLA CEZ SUPABASE PRI KLIKNUTÍ NA SPRÁVU WEBU -->
+  <script>
+    (function enforceLivePinCheck() {
+      var sbUrl = (localStorage.getItem("hm_web_sb_url") || "").trim();
+      var sbKey = (localStorage.getItem("hm_web_sb_key") || "").trim();
+
+      document.querySelectorAll("script").forEach(function(sc) {
+        var t = sc.textContent || "";
+        var u = t.match(/WEB_SUPABASE_URL\s*=\s*["']([^"']+)["']/);
+        var k = t.match(/WEB_SUPABASE_ANON_KEY\s*=\s*["']([^"']+)["']/);
+        if (u && u[1]) sbUrl = u[1].trim();
+        if (k && k[1]) sbKey = k[1].trim();
+      });
+
+      var sbCheck = (sbUrl && sbKey && window.supabase) ? window.supabase.createClient(sbUrl, sbKey) : null;
+
+      // 1. Ak zostal v prehliadači uložený starý neplatný PIN (napr. 2929), okamžite ho odhlási
+      var savedPin = sessionStorage.getItem("hm_web_pin");
+      if (savedPin && sbCheck) {
+        sbCheck.rpc("verify_helmcore_web_pin", { p_pin: savedPin }).then(function(res) {
+          if (res.error || res.data !== true) {
+            if (typeof window.logoutHmAdmin === "function") window.logoutHmAdmin();
+          }
+        });
+      }
+
+      // 2. Prepísanie tlačidla "🔐 Správa webu" v pätičke na prísne online overenie
+      var footerBtns = document.querySelectorAll("footer button");
+      footerBtns.forEach(function(btn) {
+        if (btn.textContent.indexOf("Správa webu") !== -1) {
+          var cleanBtn = btn.cloneNode(true);
+          btn.parentNode.replaceChild(cleanBtn, btn);
+
+          cleanBtn.addEventListener("click", async function() {
+            var bar = document.getElementById("hmAdminBar");
+            if (bar && bar.classList.contains("active")) {
+              if (typeof window.logoutHmAdmin === "function") window.logoutHmAdmin();
+              return;
+            }
+
+            var entered = prompt("Zadaj Admin heslo pre správu webu HelMcore:");
+            if (!entered) return;
+            entered = entered.trim();
+
+            if (!sbCheck) {
+              alert("Chýba pripojenie na Supabase – skontroluj kľúče v KROKU 6.");
+              return;
+            }
+
+            var check = await sbCheck.rpc("verify_helmcore_web_pin", { p_pin: entered });
+            if (check.error) {
+              alert("V Supabase ešte chýba funkcia verify_helmcore_web_pin. Spusti SQL z Kroku 1.");
+              return;
+            }
+            if (check.data !== true) {
+              alert("❌ Nesprávne heslo! Prístup zamietnutý.");
+              return;
+            }
+
+            // Heslo sedí -> uložíme ho do relácie a obnovíme stránku v plnom Admin režime
+            sessionStorage.setItem("hm_web_pin", entered);
+            location.reload();
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
