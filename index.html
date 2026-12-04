@@ -3283,5 +3283,570 @@
       loadFromCloud();
     })();
   </script>
+<!-- KROK 7: WEBOVÁ SPRÁVA CERTIFIKÁTOV (EIC, ISO, AJAX...) A KVALIFIKÁCIÍ V KONTAKTE -->
+  <script>
+    (function extendCmsForCertsAndContact() {
+      // Načítanie Supabase pripojenia (z Kroku 6 alebo z localStorage)
+      var sbUrl = (localStorage.getItem("hm_web_sb_url") || "https://jjelniisgvhvrpmjwrkvg.supabase.co").trim();
+      var sbKey = (localStorage.getItem("hm_web_sb_key") || "").trim();
+
+      // Ak si už vložil ANON kľúč priamo do Kroku 6 v kóde, vytiahneme ho automaticky zo skriptu
+      if (!sbKey) {
+        var scripts = document.querySelectorAll("script");
+        scripts.forEach(function(sc) {
+          var m = (sc.textContent || "").match(/WEB_SUPABASE_ANON_KEY\s*=\s*["']([^"']+)["']/);
+          if (m && m[1]) sbKey = m[1].trim();
+          var u = (sc.textContent || "").match(/WEB_SUPABASE_URL\s*=\s*["']([^"']+)["']/);
+          if (u && u[1]) sbUrl = u[1].trim();
+        });
+      }
+
+      var sb = (sbUrl && sbKey && window.supabase) ? window.supabase.createClient(sbUrl, sbKey) : null;
+      var certScanCache = {};
+
+      // 1. PREDVOLENÉ KARTY CERTIFIKÁTOV (DOPLNENÉ O EIC, PRIPRAVENÉ NA ISO / SCC)
+      var DEFAULT_CERTS = [
+        {
+          id: "cert_vtz_eic",
+          brand: "EIC • VTZ ELEKTRICKÉ & § 23",
+          badge: "ZÁKONNÉ OPRÁVNENIE SR",
+          tier: "gold",
+          title: "Oprávnenie EIC na VTZ elektrické & § 23",
+          desc: "Firemné oprávnenie vydané Technickou inšpekciou / EIC na montáž, opravy a údržbu vyhradených technických zariadení elektrických a osvedčenie na riadenie prác (§ 23 vyhl. č. 508/2009 Z. z.).",
+          meta: "ORGÁN: EIC | SUBJEKT: HELMCORE S. R. O. (IČO: 57 475 393)\nREGISTRÁCIA EVO: AKTÍVNA PRE VEREJNÉ ZÁKAZKY",
+          btnLabel: "🔍 Zobraziť oprávnenie EIC / VTZ",
+          fallbackImg: "cert-vtz.jpg",
+          hasScan: false
+        },
+        {
+          id: "cert_ajax",
+          brand: "AJAX SYSTEMS",
+          badge: "OFFICIAL INSTALLER",
+          tier: "standard",
+          title: "Certifikovaný montážny partner Ajax",
+          desc: "Odborná spôsobilosť na návrh, inštaláciu a konfiguráciu profesionálnych zabezpečovacích systémov Ajax (vrátane drôtovej línie Fibra) s antijamming ochranou a detekciou sabotáže.",
+          meta: "STATUS: AKTÍVNY CERTIFIKÁT | HELMCORE S.R.O.\nTRIEDA: EN 50131 GRADE 2 / GRADE 3",
+          btnLabel: "🔍 Zobraziť certifikát Ajax",
+          fallbackImg: "cert-ajax.jpg",
+          hasScan: false
+        },
+        {
+          id: "cert_eps",
+          brand: "ARITECH • EPS / HSP",
+          badge: "FIRE SAFETY CERTIFIED",
+          tier: "standard",
+          title: "Elektrická požiarna signalizácia & Kontroly",
+          desc: "Certifikácia na montáž, programovanie požiarnych náväzností, uvádzanie do prevádzky a vykonávanie štvrťročných a ročných kontrol podľa vyhl. MV SR č. 726/2002 Z. z.",
+          meta: "NORMA: VYHL. MV SR Č. 726/2002 Z. Z.\nSYSTÉMY: EPS ARITECH, HSP, ODVETRANIE ÚNIKOVÝCH CIEST",
+          btnLabel: "🔍 Zobraziť certifikát EPS",
+          fallbackImg: "cert-eps.jpg",
+          hasScan: false
+        },
+        {
+          id: "cert_smart",
+          brand: "AMPIO • DALI • CCTV",
+          badge: "SYSTEM INTEGRATOR",
+          tier: "standard",
+          title: "Smart automatizácia budov, Optika & Dahua",
+          desc: "Certifikovaná integrácia inteligentných elektroinštalácií Ampio, digitálneho osvetlenia DALI, kamerových systémov Dahua a optických trás.",
+          meta: "DIVÍZIA: SMART BUILDING & FIBER OPTICS\nDOKUMENTÁCIA: DIGITÁLNY PROTOKOL + QR PASPORT",
+          btnLabel: "🔍 Zobraziť certifikát",
+          fallbackImg: "cert-smart.jpg",
+          hasScan: false
+        }
+      ];
+
+      // 2. PREDVOLENÉ ÚDAJE A KVALIFIKÁCIE V KONTAKTE (S DOPLNENÝM EIC A PRIPRAVENÝMI RIADKAMI PRE ISO)
+      var DEFAULT_CONTACT_INFO = {
+        company: "HelMcore s. r. o.",
+        address: "Sokolovská 178/10, Košice",
+        phone: "+421 919 261 298",
+        email: "helmcore.29@gmail.com",
+        hours: "Po – Pia: 7:00 – 16:30",
+        ico: "57 475 393 (Platca DPH)",
+        quals: "Oprávnenie EIC (VTZ elektrické), § 23, EVO registrácia",
+        extraLines: [] // sem si vieš pridať napr. "ISO normy: ISO 9001, ISO 14001, ISO 45001, SCC"
+      };
+
+      window.CERTS_LIST = JSON.parse(localStorage.getItem("hm_cms_certs") || "null") || DEFAULT_CERTS;
+      window.CONTACT_INFO = JSON.parse(localStorage.getItem("hm_cms_contact") || "null") || DEFAULT_CONTACT_INFO;
+
+      function isAdminActive() {
+        var bar = document.getElementById("hmAdminBar");
+        return !!(bar && bar.classList.contains("active") && sessionStorage.getItem("hm_web_pin"));
+      }
+
+      function getPin() {
+        return sessionStorage.getItem("hm_web_pin") || "";
+      }
+
+      // Pridanie tlačidiel do plávajúcej spodnej Admin lišty
+      var adminBar = document.getElementById("hmAdminBar");
+      if (adminBar) {
+        var btnAddCert = document.createElement("button");
+        btnAddCert.type = "button";
+        btnAddCert.className = "adm-btn gold";
+        btnAddCert.innerHTML = "➕ Nový certifikát / ISO / EIC";
+        btnAddCert.onclick = function() { openCertEditorModal(null); };
+
+        var btnEditContact = document.createElement("button");
+        btnEditContact.type = "button";
+        btnEditContact.className = "adm-btn";
+        btnEditContact.innerHTML = "🏢 Kvalifikácie & Kontakt";
+        btnEditContact.onclick = function() { openContactEditorModal(); };
+
+        var badgeEl = document.getElementById("hmSbBadge");
+        adminBar.insertBefore(btnAddCert, badgeEl);
+        adminBar.insertBefore(btnEditContact, badgeEl);
+
+        // Sledovanie zapnutia/vypnutia Admin lišty pre okamžité prekreslenie tlačidiel na kartách
+        var obs = new MutationObserver(function() {
+          renderCertsUI();
+          renderContactCardUI();
+        });
+        obs.observe(adminBar, { attributes: true, attributeFilter: ["class"] });
+      }
+
+      // Tlačidlo "+ Pridať nový certifikát / oprávnenie / ISO" priamo hore v sekcii Certifikáty
+      var tacHead = document.querySelector("#page-certs .tactical-head");
+      if (tacHead) {
+        var certTopWrap = document.createElement("div");
+        certTopWrap.id = "certsAdminTopBar";
+        certTopWrap.style.cssText = "display:none; margin-bottom:20px;";
+        certTopWrap.innerHTML = '<button type="button" class="adm-btn gold" onclick="openCertEditorModal(null)">➕ Pridať nové oprávnenie / certifikát (EIC, ISO, školenie...)</button>';
+        tacHead.appendChild(certTopWrap);
+      }
+
+      // =========================================================================
+      // KOMPRESIA SKENU CERTIFIKÁTU (VYŠŠIE ROZLÍŠENIE 1500px PRE ČITATEĽNÉ PÍSMO)
+      // =========================================================================
+      function compressCertScan(file) {
+        return new Promise(function(resolve) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              var maxDim = 1500;
+              var w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              var c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              var out = c.toDataURL("image/webp", 0.84);
+              if (out.indexOf("image/webp") === -1) out = c.toDataURL("image/jpeg", 0.84);
+              resolve(out);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // =========================================================================
+      // SYNCHRONIZÁCIA CERTIFIKÁTOV A KONTAKTU SO SUPABASE
+      // =========================================================================
+      async function loadCertsAndContactFromCloud() {
+        if (!sb) return;
+        try {
+          var res = await sb.from("helmcore_web_cms").select("id, payload").in("id", ["certs_and_contact"]);
+          if (!res.error && res.data && res.data.length) {
+            var data = res.data[0].payload || {};
+            if (Array.isArray(data.certs) && data.certs.length) {
+              window.CERTS_LIST = data.certs;
+              localStorage.setItem("hm_cms_certs", JSON.stringify(data.certs));
+            }
+            if (data.contact && data.contact.company) {
+              window.CONTACT_INFO = data.contact;
+              localStorage.setItem("hm_cms_contact", JSON.stringify(data.contact));
+            }
+            renderCertsUI();
+            renderContactCardUI();
+          }
+        } catch (e) { console.warn("Certs/Contact cloud load:", e); }
+      }
+
+      async function saveCertsAndContactToCloud() {
+        localStorage.setItem("hm_cms_certs", JSON.stringify(window.CERTS_LIST));
+        localStorage.setItem("hm_cms_contact", JSON.stringify(window.CONTACT_INFO));
+        if (!sb) return true;
+        var res = await sb.rpc("save_helmcore_web_cms", {
+          p_pin: getPin(),
+          p_id: "certs_and_contact",
+          p_payload: { certs: window.CERTS_LIST, contact: window.CONTACT_INFO }
+        });
+        if (res.error) {
+          alert("Chyba uloženia do Supabase (skontroluj PIN): " + res.error.message);
+          return false;
+        }
+        return true;
+      }
+
+      async function fetchCertScans(certId) {
+        if (certScanCache[certId]) return certScanCache[certId];
+        var loc = JSON.parse(localStorage.getItem("hm_cscan_" + certId) || "null");
+        if (!sb) return loc || [];
+        try {
+          var res = await sb.from("helmcore_web_cms").select("payload").eq("id", "cscan_" + certId).maybeSingle();
+          if (!res.error && res.data && res.data.payload && Array.isArray(res.data.payload.scans)) {
+            certScanCache[certId] = res.data.payload.scans;
+            return certScanCache[certId];
+          }
+        } catch (e) {}
+        return loc || [];
+      }
+
+      async function saveCertScans(certId, scansArr) {
+        certScanCache[certId] = scansArr;
+        try { localStorage.setItem("hm_cscan_" + certId, JSON.stringify(scansArr)); } catch (e) {}
+        if (!sb) return true;
+        var res = await sb.rpc("save_helmcore_web_cms", {
+          p_pin: getPin(),
+          p_id: "cscan_" + certId,
+          p_payload: { scans: scansArr }
+        });
+        if (res.error) {
+          alert("Chyba uloženia skenu do Supabase: " + res.error.message);
+          return false;
+        }
+        return true;
+      }
+
+      // =========================================================================
+      // 1. VYKRESLENIE SEKCIE CERTIFIKÁTY & AUTORITA
+      // =========================================================================
+      window.renderCertsUI = function() {
+        var grid = document.querySelector("#page-certs .cert-grid");
+        if (!grid) return;
+        var adminNow = isAdminActive();
+        var topBtn = document.getElementById("certsAdminTopBar");
+        if (topBtn) topBtn.style.display = adminNow ? "block" : "none";
+
+        grid.innerHTML = window.CERTS_LIST.map(function(c, idx) {
+          var isGold = c.tier === "gold";
+          var metaHtml = escH(c.meta || "").replace(/\n/g, "<br/>");
+          var adminTools = adminNow
+            ? '<div class="card-admin-tools">' +
+                '<button type="button" class="adm-btn gold" onclick="openCertEditorModal(' + idx + ')">📷 Sken & Upraviť</button>' +
+                '<button type="button" class="adm-btn danger" onclick="deleteCertCard(' + idx + ')">🗑️ Zmazať</button>' +
+              '</div>'
+            : '';
+
+          return '<div class="ajax-cert-card ' + (isGold ? 'gold-tier' : '') + '">' +
+            '<div>' +
+              '<div class="cert-top-row">' +
+                '<span class="cert-brand" style="' + (isGold ? 'color:var(--gold);' : '') + '">' + escH(c.brand) + '</span>' +
+                '<span class="cert-verified">' + escH(c.badge) + '</span>' +
+              '</div>' +
+              '<h3>' + escH(c.title) + '</h3>' +
+              '<p>' + escH(c.desc) + '</p>' +
+            '</div>' +
+            '<div>' +
+              '<div class="cert-meta">' + metaHtml + '</div>' +
+              '<button type="button" class="cert-preview-btn" onclick="viewCertScanByIndex(' + idx + ')">' +
+                escH(c.btnLabel || "🔍 Zobraziť certifikát") +
+              '</button>' +
+              adminTools +
+            '</div>' +
+          '</div>';
+        }).join("");
+      };
+
+      // Otvorenie skenu certifikátu (ak má nahrané fotky cez web -> otvorí ostrý prehliadač, inak pôvodný súbor)
+      window.viewCertScanByIndex = async function(idx) {
+        var c = window.CERTS_LIST[idx];
+        if (!c) return;
+        var scans = await fetchCertScans(c.id);
+        if (scans && scans.length) {
+          // Využijeme celoobrazovkový prehliadač aj pre viacstranové oprávnenia (napr. strana 1 a 2 z EIC)
+          var lbImg = document.getElementById("lbImage");
+          var lbTitle = document.getElementById("lbTitle");
+          var lbModal = document.getElementById("hmLightboxModal");
+          if (lbImg && lbModal) {
+            window._customCertScans = scans;
+            window._customCertIdx = 0;
+            lbTitle.textContent = c.title;
+            lbImg.src = scans[0];
+            document.getElementById("lbCounter").textContent = "1 / " + scans.length;
+
+            // Dočasné prepnutie šípok v Lightboxe na skeny certifikátu
+            var origStep = window.stepLightbox;
+            window.stepLightbox = function(dir) {
+              if (!window._customCertScans) return origStep(dir);
+              window._customCertIdx = (window._customCertIdx + dir + window._customCertScans.length) % window._customCertScans.length;
+              lbImg.src = window._customCertScans[window._customCertIdx];
+              document.getElementById("lbCounter").textContent = (window._customCertIdx + 1) + " / " + window._customCertScans.length;
+            };
+            var origClose = window.closeHmLightbox;
+            window.closeHmLightbox = function() {
+              window._customCertScans = null;
+              window.stepLightbox = origStep;
+              window.closeHmLightbox = origClose;
+              origClose();
+            };
+            lbModal.classList.add("open");
+            return;
+          }
+        }
+        // Záloha na pôvodný modal (ak ešte nebol nahraný sken cez web)
+        openCertModal(c.title, c.fallbackImg || "cert-vtz.jpg", c.desc);
+      };
+
+      // --- MODAL NA TVORBU A ÚPRAVU KARTY CERTIFIKÁTU (EIC, ISO, AJAX...) ---
+      var tempCertScans = [];
+      window.openCertEditorModal = async function(idx) {
+        var isNew = idx === null;
+        var c = !isNew ? window.CERTS_LIST[idx] : {
+          id: "cert_" + Date.now(),
+          brand: "ISO / EIC / CERTIFIKÁT",
+          badge: "CERTIFIED AUTHORITY",
+          tier: "gold",
+          title: "",
+          desc: "",
+          meta: "PLATNOSŤ: AKTÍVNA | SUBJEKT: HELMCORE S. R. O.\nROZSAH: ELEKTROINŠTALÁCIE, ROZVÁDZAČE & BEZPEČNOSŤ",
+          btnLabel: "🔍 Zobraziť dokument / certifikát",
+          fallbackImg: ""
+        };
+
+        tempCertScans = (await fetchCertScans(c.id)).slice();
+
+        var box = document.getElementById("hmEditorBody");
+        box.innerHTML =
+          '<h3 style="color:var(--gold); margin-bottom:12px;">' + (isNew ? '➕ Pridať nový certifikát / oprávnenie / ISO' : '✏️ Upraviť kartu certifikátu & sken') + '</h3>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Horná značka / Orgán (napr. EIC • VTZ alebo ISO 9001)</label>' +
+              '<input type="text" id="edCertBrand" value="' + escH(c.brand) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Štítok vpravo hore (napr. ZÁKONNÉ OPRÁVNENIE)</label>' +
+              '<input type="text" id="edCertBadge" value="' + escH(c.badge) + '" />' +
+            '</div>' +
+          '</div>' +
+          '<label style="font-size:12px; color:#9ca3af;">Štýl zvýraznenia karty</label>' +
+          '<select id="edCertTier">' +
+            '<option value="gold" ' + (c.tier === 'gold' ? 'selected' : '') + '>🟡 Zlatá autorita (Zákonné oprávnenia EIC, VTZ, § 23, ISO)</option>' +
+            '<option value="standard" ' + (c.tier !== 'gold' ? 'selected' : '') + '>⚪ Čierno-oceľový Ajax štýl (Technologické certifikáty výrobcov)</option>' +
+          '</select>' +
+          '<label style="font-size:12px; color:#9ca3af;">Hlavný názov oprávnenia / certifikátu *</label>' +
+          '<input type="text" id="edCertTitle" value="' + escH(c.title) + '" placeholder="napr. Oprávnenie EIC na VTZ elektrické / Certifikát ISO 9001" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Popis rozsahu oprávnenia</label>' +
+          '<textarea id="edCertDesc" rows="3">' + escH(c.desc) + '</textarea>' +
+          '<label style="font-size:12px; color:#9ca3af;">Technický blok (evidenčné číslo, norma, rozsah – max 2 riadky)</label>' +
+          '<textarea id="edCertMeta" rows="2">' + escH(c.meta) + '</textarea>' +
+          '<label style="font-size:12px; color:#9ca3af;">Text na tlačidle</label>' +
+          '<input type="text" id="edCertBtn" value="' + escH(c.btnLabel || '🔍 Zobraziť certifikát') + '" />' +
+          '<div style="margin:10px 0; padding:12px; border:1px dashed var(--gold); border-radius:8px; background:#080a0f;">' +
+            '<label class="adm-btn gold" style="display:inline-block; cursor:pointer; margin-bottom:8px;">' +
+              '📷 Nahrať sken / fotku certifikátu z mobilu alebo PC (môžeš aj viac strán)' +
+              '<input type="file" accept="image/*" multiple onchange="handleCertScanPick(event)" style="display:none;" />' +
+            '</label>' +
+            '<div id="certScanPreviewStrip" class="cms-photo-strip"></div>' +
+          '</div>' +
+          '<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">' +
+            '<button type="button" class="adm-btn" onclick="closeHmEditorModal()">Zrušiť</button>' +
+            '<button type="button" class="adm-btn gold" onclick="saveCertModal(' + (isNew ? 'null' : idx) + ', \'' + c.id + '\')">💾 Uložiť certifikát</button>' +
+          '</div>';
+
+        renderTempCertScans();
+        document.getElementById("hmEditorModal").classList.add("open");
+      };
+
+      window.handleCertScanPick = async function(ev) {
+        var files = Array.from(ev.target.files || []);
+        for (var i = 0; i < files.length; i++) {
+          var scanData = await compressCertScan(files[i]);
+          tempCertScans.push(scanData);
+        }
+        ev.target.value = "";
+        renderTempCertScans();
+      };
+
+      window.removeTempCertScan = function(i) {
+        tempCertScans.splice(i, 1);
+        renderTempCertScans();
+      };
+
+      function renderTempCertScans() {
+        var g = document.getElementById("certScanPreviewStrip");
+        if (!g) return;
+        if (!tempCertScans.length) {
+          g.innerHTML = '<span style="font-size:12px; color:#9ca3af;">Zatiaľ nie je nahraný žiadny sken dokumentu.</span>';
+          return;
+        }
+        g.innerHTML = tempCertScans.map(function(src, i) {
+          return '<div class="cms-photo-item">' +
+            '<img src="' + src + '" alt="Strana ' + (i + 1) + '" />' +
+            '<button type="button" class="cms-photo-del" onclick="removeTempCertScan(' + i + ')">✕</button>' +
+          '</div>';
+        }).join("");
+      }
+
+      window.saveCertModal = async function(idx, certId) {
+        var title = document.getElementById("edCertTitle").value.trim();
+        if (!title) return alert("Zadaj názov oprávnenia alebo certifikátu.");
+
+        var obj = {
+          id: certId,
+          brand: document.getElementById("edCertBrand").value.trim() || "HELMCORE AUTHORITY",
+          badge: document.getElementById("edCertBadge").value.trim() || "VERIFIED",
+          tier: document.getElementById("edCertTier").value,
+          title: title,
+          desc: document.getElementById("edCertDesc").value.trim(),
+          meta: document.getElementById("edCertMeta").value.trim(),
+          btnLabel: document.getElementById("edCertBtn").value.trim() || "🔍 Zobraziť certifikát",
+          fallbackImg: (idx !== null && window.CERTS_LIST[idx]) ? window.CERTS_LIST[idx].fallbackImg : "",
+          hasScan: tempCertScans.length > 0
+        };
+
+        var okS = await saveCertScans(certId, tempCertScans);
+        if (!okS) return;
+
+        if (idx !== null) window.CERTS_LIST[idx] = obj;
+        else window.CERTS_LIST.push(obj);
+
+        var okC = await saveCertsAndContactToCloud();
+        if (!okC) return;
+
+        closeHmEditorModal();
+        renderCertsUI();
+        openPage("certs");
+      };
+
+      window.deleteCertCard = async function(idx) {
+        var c = window.CERTS_LIST[idx];
+        if (!c || !confirm("Naozaj zmazať kartu '" + c.title + "'?")) return;
+        window.CERTS_LIST.splice(idx, 1);
+        if (sb) {
+          await sb.rpc("delete_helmcore_web_cms", { p_pin: getPin(), p_id: "cscan_" + c.id });
+        }
+        await saveCertsAndContactToCloud();
+        renderCertsUI();
+      };
+
+      // =========================================================================
+      // 2. VYKRESLENIE A ÚPRAVA FIREMNÉHO BOXU V KONTAKTE (KVALIFIKÁCIE, EIC, ISO...)
+      // =========================================================================
+      window.renderContactCardUI = function() {
+        var leftPanel = document.querySelector("#page-contact .contact-split .contact-panel:first-child");
+        if (!leftPanel) return;
+        var info = window.CONTACT_INFO;
+        var adminNow = isAdminActive();
+
+        var extraHtml = (info.extraLines || []).map(function(line) {
+          var parts = line.split(":");
+          if (parts.length > 1) {
+            var lbl = parts.shift();
+            return '<div>🏅 ' + escH(lbl) + ': <strong>' + escH(parts.join(":").trim()) + '</strong></div>';
+          }
+          return '<div>🏅 <strong>' + escH(line) + '</strong></div>';
+        }).join("");
+
+        var editBtnHtml = adminNow
+          ? '<div class="card-admin-tools" style="margin-top:16px;">' +
+              '<button type="button" class="adm-btn gold" style="width:100%;" onclick="openContactEditorModal()">✏️ Upraviť kvalifikácie (EIC, ISO) & firemné údaje</button>' +
+            '</div>'
+          : '';
+
+        leftPanel.innerHTML =
+          '<div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">' +
+            '<img src="logo.png.webp" onerror="this.onerror=null;this.src=\'https://helmcore29-web.github.io/odovzdavanie-servis.html/logo.png.webp\';" alt="HelMcore" class="brand-logo" />' +
+            '<div>' +
+              '<strong style="color:var(--gold); font-size:18px; display:block;">' + escH(info.company) + '</strong>' +
+              '<span style="font-size:13px; color:var(--muted);">' + escH(info.address) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:14.5px; line-height:1.95;">' +
+            '<div>📞 Telefón: <a href="tel:' + escH(info.phone.replace(/\s+/g, '')) + '" style="color:var(--gold); font-weight:800; text-decoration:none;">' + escH(info.phone) + '</a></div>' +
+            '<div>✉️ E-mail: <a href="mailto:' + escH(info.email) + '" style="color:var(--text);">' + escH(info.email) + '</a></div>' +
+            '<div>🕒 Pracovná doba: <strong>' + escH(info.hours) + '</strong></div>' +
+            '<div>🏢 IČO: <strong>' + escH(info.ico) + '</strong></div>' +
+            '<div>🛡️ Kvalifikácia: <strong>' + escH(info.quals) + '</strong></div>' +
+            extraHtml +
+          '</div>' +
+          editBtnHtml;
+
+        // Zosúladenie hornej infolišty s aktuálnym telefónom, e-mailom a časom
+        var topBarInner = document.querySelector(".top-infobar .inner");
+        if (topBarInner) {
+          topBarInner.innerHTML =
+            '<span>📍 ' + escH(info.address) + ' & východné Slovensko • <strong>' + escH(info.hours) + '</strong></span>' +
+            '<span>📞 <a href="tel:' + escH(info.phone.replace(/\s+/g, '')) + '">' + escH(info.phone) + '</a> &nbsp;|&nbsp; ✉️ <a href="mailto:' + escH(info.email) + '">' + escH(info.email) + '</a></span>';
+        }
+      };
+
+      window.openContactEditorModal = function() {
+        var info = window.CONTACT_INFO;
+        var box = document.getElementById("hmEditorBody");
+        box.innerHTML =
+          '<h3 style="color:var(--gold); margin-bottom:12px;">🏢 Upraviť kvalifikácie a kontaktné údaje</h3>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Názov spoločnosti</label>' +
+              '<input type="text" id="edConCompany" value="' + escH(info.company) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Sídlo / Adresa</label>' +
+              '<input type="text" id="edConAddr" value="' + escH(info.address) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Telefón</label>' +
+              '<input type="text" id="edConPhone" value="' + escH(info.phone) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">E-mail</label>' +
+              '<input type="text" id="edConEmail" value="' + escH(info.email) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">Pracovná doba</label>' +
+              '<input type="text" id="edConHours" value="' + escH(info.hours) + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-size:12px; color:#9ca3af;">IČO a DPH status</label>' +
+              '<input type="text" id="edConIco" value="' + escH(info.ico) + '" />' +
+            '</div>' +
+          '</div>' +
+          '<label style="font-size:12px; color:var(--gold); font-weight:700;">🛡️ Riadok Kvalifikácia (EIC, VTZ, § 23, EVO...)</label>' +
+          '<input type="text" id="edConQuals" value="' + escH(info.quals) + '" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Ďalšie riadky navyše – napr. budúce ISO normy, SCC, poistenie (každý riadok zvlášť)</label>' +
+          '<textarea id="edConExtra" rows="3" placeholder="napr. Certifikácia ISO: ISO 9001, ISO 14001, ISO 45001\nBezpečnosť práce: Certifikát SCC">' + escH((info.extraLines || []).join("\n")) + '</textarea>' +
+          '<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">' +
+            '<button type="button" class="adm-btn" onclick="closeHmEditorModal()">Zrušiť</button>' +
+            '<button type="button" class="adm-btn gold" onclick="saveContactModal()">💾 Uložiť údaje</button>' +
+          '</div>';
+
+        document.getElementById("hmEditorModal").classList.add("open");
+      };
+
+      window.saveContactModal = async function() {
+        window.CONTACT_INFO = {
+          company: document.getElementById("edConCompany").value.trim() || "HelMcore s. r. o.",
+          address: document.getElementById("edConAddr").value.trim(),
+          phone: document.getElementById("edConPhone").value.trim(),
+          email: document.getElementById("edConEmail").value.trim(),
+          hours: document.getElementById("edConHours").value.trim(),
+          ico: document.getElementById("edConIco").value.trim(),
+          quals: document.getElementById("edConQuals").value.trim(),
+          extraLines: document.getElementById("edConExtra").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean)
+        };
+
+        var ok = await saveCertsAndContactToCloud();
+        if (!ok) return;
+        closeHmEditorModal();
+        renderContactCardUI();
+      };
+
+      function escH(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      renderCertsUI();
+      renderContactCardUI();
+      loadCertsAndContactFromCloud();
+    })();
+  </script>
 </body>
 </html>
