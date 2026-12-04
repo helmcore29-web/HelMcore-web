@@ -3848,5 +3848,324 @@
       loadCertsAndContactFromCloud();
     })();
   </script>
+<!-- KROK 8: MAXIMÁLNE LOKÁLNE SEO PRE GOOGLE (KOŠICE & VÝCHODNÉ SR) + VYLEPŠENÝ PRAVÝ BOX BUNIEK -->
+  <style>
+    .seo-specs-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      font-size: 12.5px;
+      color: #e5e7eb;
+    }
+    .seo-specs-box strong {
+      color: var(--gold);
+      display: block;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .seo-specs-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .seo-specs-list li {
+      padding: 3px 0;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+
+    /* Čistý SEO a FAQ pás na spodku Úvodu – plne čitateľný pre Google robota aj ľudí */
+    .hm-seo-hub {
+      position: relative;
+      z-index: 3;
+      padding: 46px 0 54px;
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+      background: rgba(6, 8, 12, 0.82);
+      backdrop-filter: blur(4px);
+    }
+    .hm-seo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 22px 0 28px;
+    }
+    .hm-seo-col {
+      background: rgba(16, 20, 29, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .hm-seo-col h3 {
+      font-size: 15px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .hm-seo-col p {
+      font-size: 12.8px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .hm-faq-item {
+      background: rgba(15, 19, 28, 0.78);
+      border: 1px solid #242b3a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+    }
+    .hm-faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: #f3f4f6;
+    }
+    .hm-faq-item[open] summary {
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .hm-faq-item p {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+  </style>
+
+  <!-- ŠTRUKTÚROVANÉ DÁTA PRE GOOGLE (LOCALBUSINESS + ELECTRICIAN + FAQ SCHEMA) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Electrician",
+        "@id": "https://www.helmcore.sk/#company",
+        "name": "HelMcore s. r. o.",
+        "url": "https://www.helmcore.sk",
+        "telephone": "+421919261298",
+        "email": "helmcore.29@gmail.com",
+        "taxID": "57475393",
+        "priceRange": "$$",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Sokolovská 178/10",
+          "addressLocality": "Košice",
+          "postalCode": "040 11",
+          "addressCountry": "SK"
+        },
+        "areaServed": [
+          { "@type": "City", "name": "Košice" },
+          { "@type": "City", "name": "Prešov" },
+          { "@type": "City", "name": "Poprad" },
+          { "@type": "City", "name": "Michalovce" },
+          { "@type": "AdministrativeArea", "name": "Košický kraj" },
+          { "@type": "AdministrativeArea", "name": "Prešovský kraj" }
+        ],
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "07:00",
+          "closes": "16:30"
+        },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Elektroinštalačné, slaboprúdové a servisné služby HelMcore",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Kompletné elektroinštalácie a NN prípojky Košice" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Výroba NN rozvádzačov na mieru s kusovou skúškou (STN EN IEC 61439)" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Montáž bleskozvodov, HVI vodičov, uzemnenia a fotovoltiky" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Certifikovaná montáž alarmov Ajax EZS, kamier Dahua CCTV a videovrátnikov" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Elektrická požiarna signalizácia EPS Aritech, HSP a štvrťročné/ročné kontroly" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Smart elektroinštalácie Ampio, DALI osvetlenie, dátové RACKy a zváranie optiky" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Záručný a pozáručný servis vyhradených technických zariadení elektrických" } }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "V akých mestách realizuje HelMcore s. r. o. elektroinštalácie a kontroly EPS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sídlime v Košiciach na Sokolovskej 178/10 a realizujeme zákazky v Košiciach, Prešove, Poprade, Michalovciach, Rožňave a na celom východnom Slovensku v okruhu 100 km."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Vyrábate rozvádzače na mieru aj s dokumentáciou ku kolaudácii a revízii?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Áno, vyrábame domové aj priemyselné NN rozvádzače podľa STN EN IEC 61439 vrátane protokolu o kusovej skúške, výrobného štítku, schémy zapojenia a QR pasportu."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Zabezpečujete povinné štvrťročné a ročné kontroly EPS podľa vyhlášky?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Áno, vykonávame montáž, programovanie aj pravidelné štvrťročné a ročné odborné kontroly systémov EPS a HSP v zmysle vyhlášky MV SR č. 726/2002 Z. z."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    (function applyGoogleSeoAndCleanSpecs() {
+      // 1. Rozšírenie hlavičky o silné lokálne meta kľúčové slová
+      document.title = "Elektroinštalácie Košice, Výroba rozvádzačov, EPS, Ajax & Bleskozvody | HelMcore s. r. o.";
+      var metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute("content", "HelMcore s. r. o. Košice (IČO 57475393) – kompletné elektroinštalácie, NN prípojky, výroba rozvádzačov, bleskozvody HVI, EPS Aritech, alarmy Ajax, kamery, optika a servis na východnom Slovensku.");
+      }
+
+      // 2. Technické parametre a normy do pravého boxu každej bunky (namiesto technického názvu mp4 súboru)
+      var CELL_SPECS = {
+        elektro: [
+          "✔ Normy: STN 33 2000-4-41, STN 33 2000-5-51",
+          "✔ Pripojenie: Štandardy VSD / elektromerové skrine",
+          "✔ Oprávnenie: EIC na VTZ elektrické & § 23",
+          "✔ Región: Košice, Prešov, Poprad a východné SR"
+        ],
+        rozvadzace: [
+          "✔ Norma výroby: STN EN IEC 61439-1 / -2 / -3",
+          "✔ Dokumentácia: Kusová skúška, CE vyhlásenie, schéma",
+          "✔ Značenie: Návlečky vodičov + QR pasport rozvádzača",
+          "✔ Výbava: Prepäťové ochrany SPD T1+T2, prúdové chrániče"
+        ],
+        bleskozvody: [
+          "✔ Norma LPS: STN EN 62305-1 až 4",
+          "✔ Technológie: Klasické sústavy aj izolované HVI vodiče",
+          "✔ Dôkaz kvality: Fotodokumentácia zemničov pred zasypaním",
+          "✔ Fotovoltika: Bezpečné DC istenie a hybridné meniče"
+        ],
+        security: [
+          "✔ Certifikácia: Oficiálny montážny partner Ajax Systems",
+          "✔ Stupeň zabezpečenia: EN 50131 Grade 2 / Fibra Grade 3",
+          "✔ Kamerové systémy: Dahua IP s AI detekciou + GDPR štítky",
+          "✔ Správa: Jedna mobilná aplikácia pre alarm, kamery aj bránu"
+        ],
+        fire: [
+          "✔ Legislatíva: Vyhláška MV SR č. 726/2002 Z. z.",
+          "✔ Ústredne: Adresovateľné systémy EPS Aritech, HSP, CBS",
+          "✔ Náväznosti: Odvetranie únikových ciest, VZT, klapky, výťahy",
+          "✔ Odovzdanie: Prevádzková kniha EPS + zaškolenie obsluhy"
+        ],
+        smart: [
+          "✔ Smart zbernica: Certifikovaná integrácia Ampio & DALI",
+          "✔ Optické siete: Zafukovanie a zváranie 2 až 24 vlákien",
+          "✔ Dátové rozvádzače: Vyväzované RACKy, ODF vane, UPS",
+          "✔ Komfort: Riadenie osvetlenia, kúrenia, tienenia a scén"
+        ],
+        servis: [
+          "✔ Kontroly EPS/HSP: Štvrťročné a ročné odborné skúšky",
+          "✔ Profylaktika: Ročná údržba EZS, čistenie CCTV a RACKov",
+          "✔ Monitoring: Automatické stráženie výmeny AKU a HDD",
+          "✔ Zmluvný servis: Garantovaný reakčný čas pre firmy a SVB"
+        ]
+      };
+
+      // Vloženie čistého SEO prehľadu služieb a FAQ na spodok Úvodu (aby mal Google všetky slová priamo v HTML)
+      var homeZone = document.querySelector("#page-home .lower-showcase-zone");
+      if (homeZone && !document.getElementById("hmSeoHub")) {
+        var seoSec = document.createElement("div");
+        seoSec.id = "hmSeoHub";
+        seoSec.className = "hm-seo-hub";
+        seoSec.innerHTML =
+          '<div class="container">' +
+            '<h2 style="font-size:24px; font-weight:800; margin-bottom:6px;">Certifikovaný dodávateľ elektroinštalácií a bezpečnosti — <span style="color:var(--gold);">Košice a východné Slovensko</span></h2>' +
+            '<p style="font-size:14px; color:#9ca3af;">Spoločnosť <strong>HelMcore s. r. o.</strong> zastrešuje kompletné vyhradené technické zariadenia elektrické (VTZ) od projektovej prípravy a výroby rozvádzačov až po revízne podklady a dlhodobý servis.</p>' +
+
+            '<div class="hm-seo-grid">' +
+              '<article class="hm-seo-col">' +
+                '<h3>⚡ Silnoprúd, NN prípojky & Rozvádzače</h3>' +
+                '<p>Realizujeme kompletné elektroinštalácie pre rodinné domy, komerčné prevádzky, zdravotnícke zariadenia a priemyselné haly v Košiciach, Prešove a okolí. Vlastná výroba NN rozvádzačov podľa STN EN IEC 61439 s kusovou skúškou.</p>' +
+              '</article>' +
+              '<article class="hm-seo-col">' +
+                '<h3>🌩️ Bleskozvody HVI, Uzemnenia & Fotovoltika</h3>' +
+                '<p>Montáž aktívnych a pasívnych bleskozvodov podľa STN EN 62305 vrátane izolovaných vodičov HVI, zakladanie uzemňovacích sústav a inštalácia hybridných fotovoltických elektrární (FTV) s batériovým úložiskom.</p>' +
+              '</article>' +
+              '<article class="hm-seo-col">' +
+                '<h3>🔥 Požiarne systémy EPS Aritech & Alarmy Ajax</h3>' +
+                '<p>Montáž, oživenie a zákonné štvrťročné aj ročné kontroly elektrickej požiarnej signalizácie EPS a HSP. Certifikovaná montáž zabezpečovacích systémov Ajax EZS, IP kamier Dahua a prístupových videovrátnikov.</p>' +
+              '</article>' +
+              '<article class="hm-seo-col">' +
+                '<h3>🌐 Smart budovy Ampio, DALI & Zváranie optiky</h3>' +
+                '<p>Inteligentné elektroinštalácie Ampio, digitálne zbernicové osvetlenie DALI, budovanie štruktúrovanej kabeláže, vyväzovanie dátových RACKov a zafukovanie aj zváranie optických sietí.</p>' +
+              '</article>' +
+            '</div>' +
+
+            '<h3 style="font-size:18px; margin-bottom:10px; color:#fff;">Často vyhľadávané otázky zákazníkov</h3>' +
+            '<details class="hm-faq-item">' +
+              '<summary>V akých lokalitách realizujete elektroinštalácie, bleskozvody a servis?</summary>' +
+              '<p>Sídlime v Košiciach (Sokolovská 178/10) a štandardne pokrývame Košice, Košice-okolie, Prešov, Poprad, Michalovce, Trebišov, Rožňavu a celé východné Slovensko do 100 km.</p>' +
+            '</details>' +
+            '<details class="hm-faq-item">' +
+              '<summary>Máte oprávnenie na verejné zákazky (EVO), B2B subdodávky a VTZ elektrické?</summary>' +
+              '<p>Áno, HelMcore s. r. o. (IČO: 57 475 393) je platca DPH s firemným oprávnením EIC na vyhradené technické zariadenia elektrické, odbornou spôsobilosťou § 23 vyhl. č. 508/2009 Z. z. a registráciou v systéme EVO.</p>' +
+            '</details>' +
+            '<details class="hm-faq-item">' +
+              '<summary>Vykonávate aj pravidelné kontroly EPS a servis zabezpečovacích systémov?</summary>' +
+              '<p>Áno, vykonávame predpísané štvrťročné a ročné kontroly EPS/HSP podľa § 15 vyhlášky MV SR č. 726/2002 Z. z. aj ročné profylaktické prehliadky kamerových a zabezpečovacích systémov.</p>' +
+            '</details>' +
+          '</div>';
+
+        homeZone.appendChild(seoSec);
+      }
+
+      // 3. Úprava pravého stĺpca v detaile bunky: nahradíme "Súbor v repozitári: elektro.mp4" za normy a garancie
+      var _origOpenDetail = window.openCellDetail;
+      window.openCellDetail = async function(cellKey) {
+        await _origOpenDetail(cellKey);
+
+        var activeAdmin = !!(document.getElementById("hmAdminBar") && document.getElementById("hmAdminBar").classList.contains("active"));
+        var sideBox = document.querySelector("#cellDetailContent .detail-sidebox");
+        if (!sideBox) return;
+
+        // Skryjeme pôvodný technický box "Súbor v repozitári: ..." pre bežných návštevníkov
+        var dashedHint = sideBox.querySelector('div[style*="dashed"]');
+        if (dashedHint && !activeAdmin) {
+          dashedHint.style.display = "none";
+        }
+
+        // Pridáme profesionálny prehľad technických noriem a garancií
+        if (!sideBox.querySelector(".seo-specs-box")) {
+          var specs = CELL_SPECS[cellKey] || [
+            "✔ Oprávnenie EIC na VTZ elektrické & § 23",
+            "✔ Čistá montáž, meranie a odovzdávací protokol",
+            "✔ QR servisný štítok a záručný/pozáručný servis",
+            "✔ Pôsobnosť: Košice a východné Slovensko"
+          ];
+          var spDiv = document.createElement("div");
+          spDiv.className = "seo-specs-box";
+          spDiv.innerHTML =
+            '<strong>Technický štandard & Legislatíva</strong>' +
+            '<ul class="seo-specs-list">' +
+              specs.map(function(s) { return '<li>' + s + '</li>'; }).join("") +
+            '</ul>';
+
+          var firstBlock = sideBox.firstElementChild;
+          if (firstBlock) firstBlock.appendChild(spDiv);
+        }
+
+        // Čitateľná kotva v URL adrese pre priame zdieľanie bunky
+        if (history.replaceState) {
+          history.replaceState(null, "", "#bunka-" + cellKey);
+        }
+      };
+
+      // Ak niekto príde z odkazu rovno na #bunka-rozvadzace, automaticky ju otvoríme
+      if (location.hash && location.hash.indexOf("#bunka-") === 0) {
+        var targetKey = location.hash.replace("#bunka-", "");
+        if (window.CELL_DATA && window.CELL_DATA[targetKey]) {
+          setTimeout(function() { window.openCellDetail(targetKey); }, 150);
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
