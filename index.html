@@ -2443,5 +2443,845 @@
       };
     })();
   </script>
+<!-- KROK 6: NOVÉ REALIZÁCIE (VŠOÚG, UNLP, LETISKO, ŽDAŇA) + WEBOVÝ ADMIN NA TVORBU BUNIEK A NAHRÁVANIE FOTIEK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* KARTY FOTOGALÉRIE S NÁHĽADOM FOTIEK */
+    .gal-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .gal-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+    .gal-thumb-box {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #090b10;
+      cursor: pointer;
+    }
+    .gal-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .gal-thumb-box:hover img { transform: scale(1.04); }
+    .gal-photo-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #ffe074;
+      border: 1px solid var(--gold);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* ADMIN PANEL A OVLÁDACIE PRVKY */
+    .admin-bar {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2500;
+      background: rgba(8, 10, 15, 0.96);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.92);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      max-width: 96vw;
+    }
+    .admin-bar.active { display: flex; }
+    .adm-btn {
+      background: #171c28;
+      color: #fff;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .adm-btn:hover { background: var(--gold); color: #000; }
+    .adm-btn.gold { background: var(--gold); color: #000; }
+    .adm-btn.danger { border-color: #ef4444; color: #fca5a5; }
+    .adm-btn.danger:hover { background: #dc2626; color: #fff; }
+
+    .card-admin-tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.35);
+    }
+
+    /* MODAL PRE EDITOR BUNIEK A LIGHTBOX FOTIEK */
+    .cms-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0, 0, 0, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cms-modal.open { display: flex; }
+    .cms-modal-box {
+      background: #0e121b;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      color: #fff;
+    }
+    .cms-photo-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .cms-photo-item {
+      position: relative;
+      height: 86px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .cms-photo-item img { width: 100%; height: 100%; object-fit: cover; }
+    .cms-photo-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+  </style>
+
+  <!-- PLÁVAJÚCA LIŠTA V REŽIME SPRÁVY WEBU -->
+  <div class="admin-bar" id="hmAdminBar">
+    <strong style="color:var(--gold); font-size:12.5px;">🔓 Správa webu:</strong>
+    <button type="button" class="adm-btn gold" onclick="openCellEditorModal(null)">➕ Nová tech. bunka</button>
+    <button type="button" class="adm-btn gold" onclick="openGalleryEditorModal(null)">➕ Nová realizácia</button>
+    <span id="hmSbBadge" style="font-size:11.5px; color:#9ca3af; padding:0 4px;"></span>
+    <button type="button" class="adm-btn danger" onclick="logoutHmAdmin()">🔒 Ukončiť úpravy</button>
+  </div>
+
+  <!-- UNIVERZÁLNY MODAL NA ÚPRAVU BUNKY ALEBO REALIZÁCIE -->
+  <div class="cms-modal" id="hmEditorModal">
+    <div class="cms-modal-box" id="hmEditorBody"></div>
+  </div>
+
+  <!-- LIGHTBOX PREHRÁVAČ FOTIEK PRE NÁVŠTEVNÍKOV -->
+  <div class="cms-modal" id="hmLightboxModal" onclick="closeHmLightbox()">
+    <div class="cms-modal-box" style="max-width:920px; text-align:center; background:#06080c;" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="lbTitle" style="color:var(--gold); font-size:16px;">Fotodokumentácia</strong>
+        <button type="button" class="adm-btn" onclick="closeHmLightbox()">✕ Zavrieť</button>
+      </div>
+      <img id="lbImage" src="" alt="Foto realizácie" style="max-height:68vh; max-width:100%; border-radius:8px; border:1px solid #2e3646; object-fit:contain;" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <button type="button" class="adm-btn" onclick="stepLightbox(-1)">← Predošlá</button>
+        <span id="lbCounter" style="font-size:13px; color:#9ca3af;">1 / 1</span>
+        <button type="button" class="adm-btn" onclick="stepLightbox(1)">Ďalšia →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initHelMcoreWebCMS() {
+      // =========================================================================
+      // SEM VLOŽ SVOJE SUPABASE URL A PUBLISHABLE (ANON) KEY (NIE SECRET KEY!)
+      // =========================================================================
+      var WEB_SUPABASE_URL = "https://jjelniisgvhvrpmjwrkvg.supabase.co";
+      var WEB_SUPABASE_ANON_KEY = ""; // <-- sem do úvodzoviek vlož svoj Publishable / anon kľúč
+
+      var sbClient = null;
+      var isAdmin = false;
+      var adminPin = sessionStorage.getItem("hm_web_pin") || "";
+      var activeCellKeyNow = "elektro";
+      var mediaCache = {}; // { itemId: [dataUrl1, dataUrl2, ...] }
+
+      // Predvolené realizácie vo Fotogalérii (Kolostrum odstránené, pridané VŠOÚG, UNLP, Letisko, Ždaňa)
+      var DEFAULT_GALLERY = [
+        {
+          id: "gal_vsoug",
+          loc: "KOŠICE • ZDRAVOTNÍCTVO",
+          title: "Elektroinštalácia – VŠOÚG Košice",
+          desc: "Kompletná realizácia silnoprúdových rozvodov, rozvádzačov a technického napájania v priestoroch zdravotníckeho zariadenia s dôrazom na vysokú spoľahlivosť a bezvýpadkovú prevádzku.",
+          tags: ["VŠOÚG Košice", "Silnoprúd", "Zdravotníctvo"],
+          thumb: null,
+          photoCount: 0
+        },
+        {
+          id: "gal_unlp",
+          loc: "KOŠICE • KRITICKÁ ZDRAVOTNÍCKA INFRAŠTRUKTÚRA",
+          title: "Operačné sály – UNLP Košice",
+          desc: "Špecializovaná elektroinštalácia pre operačné sály Univerzitnej nemocnice L. Pasteura v Košiciach – prísne bezpečnostné normy, doplnkové ochranné pospojovanie a napájanie medicínskych technológií.",
+          tags: ["Operačné sály", "UNLP Košice", "VTZ Bezpečnosť"],
+          thumb: null,
+          photoCount: 0
+        },
+        {
+          id: "gal_letisko",
+          loc: "KOŠICE • DOPRAVNÁ A LETISKOVÁ INFRAŠTRUKTÚRA",
+          title: "Bleskozvod a uzemnenie – Letisko Košice",
+          desc: "Realizácia ochrany pred bleskom, zachytávacej a uzemňovacej sústavy v areáli Letiska Košice vrátane kontroly spojov a merania zemných odporov podľa STN EN 62305.",
+          tags: ["Bleskozvod", "Letisko Košice", "Uzemnenie"],
+          thumb: null,
+          photoCount: 0
+        },
+        {
+          id: "gal_zdana",
+          loc: "ŽDAŇA • REZIDENČNÁ VÝSTAVBA",
+          title: "Rodinný dom Ždaňa – Kompletná elektroinštalácia",
+          desc: "Kompletná elektroinštalácia rodinného domu od prípojky a bleskozvodu až po čisto vyviazaný rozvádzač na mieru, svietidlá a prípravu slaboprúdových trás.",
+          tags: ["Rodinný dom", "Ždaňa", "Rozvádzač na mieru"],
+          thumb: null,
+          photoCount: 0
+        },
+        {
+          id: "gal_eps",
+          loc: "B2B OBJEKT • POŽIARNA OCHRANA",
+          title: "EPS Aritech & Kaskádové odvetranie únikových ciest",
+          desc: "Programovanie ústredne, nastavenie požiarnych náväzností, komplexná funkčná skúška a založenie Prevádzkovej knihy EPS.",
+          tags: ["EPS Aritech", "Náväznosti VZT", "Funkčná skúška"],
+          thumb: null,
+          photoCount: 0
+        },
+        {
+          id: "gal_vyroba",
+          loc: "VÝROBA HELMCORE • ROZVÁDZAČE & RACKY",
+          title: "Výroba NN rozvádzačov, Dátové RACKy & Ajax EZS",
+          desc: "Prehľadne očíslované okruhy, zvárané optické kazety, PoE switche so záložným UPS a zabezpečenie objektu systémom Ajax.",
+          tags: ["Výroba rozvádzačov", "Ajax EZS", "Optika & RACK"],
+          thumb: null,
+          photoCount: 0
+        }
+      ];
+
+      window.GALLERY_LIST = JSON.parse(localStorage.getItem("hm_cms_gallery") || "null") || DEFAULT_GALLERY;
+
+      var savedCells = JSON.parse(localStorage.getItem("hm_cms_cells") || "null");
+      if (savedCells && Object.keys(savedCells).length) {
+        window.CELL_DATA = savedCells;
+      }
+
+      // Pripojenie Supabase (ak je vyplnený kľúč v kóde alebo v localStorage)
+      var cfgUrl = (WEB_SUPABASE_URL || localStorage.getItem("hm_web_sb_url") || "").trim();
+      var cfgKey = (WEB_SUPABASE_ANON_KEY || localStorage.getItem("hm_web_sb_key") || "").trim();
+      if (cfgUrl && cfgKey && window.supabase) {
+        try {
+          sbClient = window.supabase.createClient(cfgUrl, cfgKey);
+        } catch (e) { console.error(e); }
+      }
+
+      // Vloženie tlačidla "🔐 Správa webu" do pätičky
+      var footerContainer = document.querySelector("footer .container");
+      if (footerContainer) {
+        var lockBtn = document.createElement("button");
+        lockBtn.type = "button";
+        lockBtn.style.cssText = "background:transparent; color:#6b7280; border:1px solid #27272a; padding:3px 9px; border-radius:4px; font-size:11px; cursor:pointer;";
+        lockBtn.textContent = "🔐 Správa webu";
+        lockBtn.onclick = toggleHmAdminLogin;
+        footerContainer.appendChild(lockBtn);
+      }
+
+      // Tlačidlo "+ Pridať realizáciu" priamo na stránke Fotogalérie (viditeľné v Admin režime)
+      var galContainer = document.querySelector("#page-gallery .container");
+      if (galContainer) {
+        var topAddWrap = document.createElement("div");
+        topAddWrap.id = "galAdminTopBtn";
+        topAddWrap.style.cssText = "display:none; margin-top:14px;";
+        topAddWrap.innerHTML = '<button type="button" class="adm-btn gold" onclick="openGalleryEditorModal(null)">➕ Pridať novú realizáciu so snímkami</button>';
+        var galGridEl = galContainer.querySelector(".gal-grid");
+        galContainer.insertBefore(topAddWrap, galGridEl);
+      }
+
+      if (adminPin) {
+        isAdmin = true;
+        document.getElementById("hmAdminBar").classList.add("active");
+      }
+      updateAdminStatusUI();
+
+      // =========================================================================
+      // KOMPRESIA FOTIEK V PREHLIADAČI (Z MOBILU ROVNO NA WEB BEZ GITHUBU)
+      // =========================================================================
+      function resizeImageToDataUrl(file, maxDim, quality) {
+        return new Promise(function(resolve) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              var w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              var c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              var out = c.toDataURL("image/webp", quality);
+              if (out.indexOf("image/webp") === -1) out = c.toDataURL("image/jpeg", quality);
+              resolve(out);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // =========================================================================
+      // SYNCHRONIZÁCIA S DATABÁZOU SUPABASE + LOCALSTORAGE ZÁLOHA
+      // =========================================================================
+      async function loadFromCloud() {
+        if (!sbClient) return;
+        try {
+          var res = await sbClient.from("helmcore_web_cms").select("id, payload").in("id", ["main_config"]);
+          if (!res.error && res.data && res.data.length) {
+            var cfg = res.data[0].payload || {};
+            if (cfg.cells && Object.keys(cfg.cells).length) {
+              window.CELL_DATA = cfg.cells;
+              localStorage.setItem("hm_cms_cells", JSON.stringify(cfg.cells));
+            }
+            if (Array.isArray(cfg.gallery) && cfg.gallery.length) {
+              window.GALLERY_LIST = cfg.gallery;
+              localStorage.setItem("hm_cms_gallery", JSON.stringify(cfg.gallery));
+            }
+            rebuildAllCellsUI();
+            renderGalleryUI();
+          }
+        } catch (e) { console.warn("CMS load:", e); }
+      }
+
+      async function saveMainConfigToCloud() {
+        localStorage.setItem("hm_cms_cells", JSON.stringify(window.CELL_DATA));
+        localStorage.setItem("hm_cms_gallery", JSON.stringify(window.GALLERY_LIST));
+
+        if (!sbClient) return true;
+        var res = await sbClient.rpc("save_helmcore_web_cms", {
+          p_pin: adminPin,
+          p_id: "main_config",
+          p_payload: { cells: window.CELL_DATA, gallery: window.GALLERY_LIST }
+        });
+        if (res.error) {
+          alert("Chyba pri ukladaní do Supabase (skontroluj PIN alebo či si spustil SQL príkaz): " + res.error.message);
+          return false;
+        }
+        return true;
+      }
+
+      async function fetchMediaPhotos(itemId) {
+        if (mediaCache[itemId]) return mediaCache[itemId];
+        var local = JSON.parse(localStorage.getItem("hm_media_" + itemId) || "null");
+        if (!sbClient) return local || [];
+        try {
+          var res = await sbClient.from("helmcore_web_cms").select("payload").eq("id", "media_" + itemId).maybeSingle();
+          if (!res.error && res.data && res.data.payload && Array.isArray(res.data.payload.photos)) {
+            mediaCache[itemId] = res.data.payload.photos;
+            return mediaCache[itemId];
+          }
+        } catch (e) {}
+        return local || [];
+      }
+
+      async function saveMediaPhotos(itemId, photosArr) {
+        mediaCache[itemId] = photosArr;
+        try { localStorage.setItem("hm_media_" + itemId, JSON.stringify(photosArr)); } catch (e) {}
+        if (!sbClient) return true;
+        var res = await sbClient.rpc("save_helmcore_web_cms", {
+          p_pin: adminPin,
+          p_id: "media_" + itemId,
+          p_payload: { photos: photosArr }
+        });
+        if (res.error) {
+          alert("Chyba pri ukladaní fotiek do Supabase: " + res.error.message);
+          return false;
+        }
+        return true;
+      }
+
+      // =========================================================================
+      // VYKRESLENIE FOTOGALÉRIE / REALIZÁCIÍ
+      // =========================================================================
+      window.renderGalleryUI = function() {
+        var grid = document.querySelector("#page-gallery .gal-grid");
+        if (!grid) return;
+        var addTop = document.getElementById("galAdminTopBtn");
+        if (addTop) addTop.style.display = isAdmin ? "block" : "none";
+
+        grid.innerHTML = window.GALLERY_LIST.map(function(g, idx) {
+          var thumbHtml = g.thumb
+            ? '<div class="gal-thumb-box" onclick="openHmLightbox(\'' + g.id + '\', \'' + escHtml(g.title) + '\')">' +
+                '<img src="' + g.thumb + '" alt="' + escHtml(g.title) + '" />' +
+                '<span class="gal-photo-count">📸 ' + (g.photoCount || 1) + ' foto • Zväčšiť</span>' +
+              '</div>'
+            : (isAdmin
+                ? '<div class="gal-thumb-box" style="height:85px; display:flex; align-items:center; justify-content:center; border-style:dashed;" onclick="openGalleryEditorModal(' + idx + ')">' +
+                    '<span style="font-size:12px; color:#9ca3af;">📷 Klikni sem pre nahratie fotiek zo stavby</span>' +
+                  '</div>'
+                : '');
+
+          var adminTools = isAdmin
+            ? '<div class="card-admin-tools">' +
+                '<button type="button" class="adm-btn gold" onclick="openGalleryEditorModal(' + idx + ')">📷 Fotky & Upraviť</button>' +
+                '<button type="button" class="adm-btn danger" onclick="deleteGalleryItem(' + idx + ')">🗑️ Zmazať</button>' +
+              '</div>'
+            : '';
+
+          return '<div class="gal-card">' +
+            '<div>' +
+              thumbHtml +
+              '<div style="color:var(--gold); font-size:12px; font-weight:700;">' + escHtml(g.loc) + '</div>' +
+              '<h3 style="margin:6px 0 8px;">' + escHtml(g.title) + '</h3>' +
+              '<p style="font-size:13.5px; color:#d1d5db;">' + escHtml(g.desc) + '</p>' +
+            '</div>' +
+            '<div>' +
+              '<div class="gal-tags">' + (g.tags || []).map(function(t) { return '<span>' + escHtml(t) + '</span>'; }).join("") + '</div>' +
+              adminTools +
+            '</div>' +
+          '</div>';
+        }).join("");
+      };
+
+      // =========================================================================
+      // PREBUDOVANIE TECHNOLOGICKÝCH BUNIEK (ÚVOD + PREPÍNAČE + DETAIL)
+      // =========================================================================
+      window.rebuildAllCellsUI = function() {
+        var keys = Object.keys(window.CELL_DATA || {});
+        var homeGrid = document.querySelector("#page-home .cells-grid");
+        if (homeGrid) {
+          var cards = keys.map(function(k, i) {
+            var c = window.CELL_DATA[k];
+            var numStr = String(i + 1).padStart(2, "0");
+            c.num = numStr;
+            return '<div class="tech-cell" onclick="openCellDetail(\'' + k + '\')">' +
+              '<div>' +
+                '<div class="cell-code">Bunka ' + numStr + ' // HelMcore</div>' +
+                '<h3>' + escHtml(c.homeTitle || c.title) + '</h3>' +
+                '<p>' + escHtml(c.homeDesc || c.desc) + '</p>' +
+              '</div>' +
+              '<span class="cell-enter">Otvoriť bunku ' + numStr + ' →</span>' +
+            '</div>';
+          });
+
+          var certNum = String(keys.length + 1).padStart(2, "0");
+          cards.push(
+            '<div class="tech-cell authority-cell" onclick="openPage(\'certs\')">' +
+              '<div>' +
+                '<div class="cell-code" style="color:#fff;">Bunka ' + certNum + ' // Bezpečnostná previerka</div>' +
+                '<h3>🛡️ Certifikáty, VTZ & Autorita</h3>' +
+                '<p>Tu končí nostalgia a nastupujú paragrafy: certifikácia Ajax Systems, oprávnenie VTZ, § 23 a Aritech EPS.</p>' +
+              '</div>' +
+              '<span class="cell-enter" style="color:#fff;">Overiť certifikáty HelMcore →</span>' +
+            '</div>'
+          );
+
+          var half = Math.ceil(cards.length / 2);
+          var coreMarkup =
+            '<div id="helmcorePowerCore" class="helmcore-power-core">' +
+              '<div class="core-busbars" aria-hidden="true">' +
+                '<div class="busbar-line"></div><div class="busbar-line mid"></div><div class="busbar-line"></div>' +
+              '</div>' +
+              '<div class="core-badge-only" onclick="openPage(\'certs\')">⚡ Srdce systému • HelMcore</div>' +
+            '</div>';
+
+          homeGrid.innerHTML = cards.slice(0, half).join("") + coreMarkup + cards.slice(half).join("");
+        }
+
+        var pillsBar = document.getElementById("cellPillsBar");
+        if (pillsBar) {
+          pillsBar.innerHTML = keys.map(function(k, i) {
+            var c = window.CELL_DATA[k];
+            var numStr = String(i + 1).padStart(2, "0");
+            var label = c.shortTab ? c.shortTab.replace(/^\d+\s*•\s*/, numStr + " • ") : (numStr + " • " + (c.homeTitle || c.title));
+            return '<button type="button" class="c-pill ' + (k === activeCellKeyNow ? 'active' : '') + '" data-cell="' + k + '" onclick="openCellDetail(\'' + k + '\')">' + escHtml(label) + '</button>';
+          }).join("");
+        }
+      };
+
+      // Rozšírenie openCellDetail o podporu nahraných webových fotiek a admin tlačidiel
+      var _prevOpenCellDetail = window.openCellDetail;
+      window.openCellDetail = async function(cellKey) {
+        if (cellKey === "silnoprud" || !window.CELL_DATA[cellKey]) {
+          cellKey = Object.keys(window.CELL_DATA)[0];
+        }
+        activeCellKeyNow = cellKey;
+        _prevOpenCellDetail(cellKey);
+
+        var d = window.CELL_DATA[cellKey];
+        if (!d) return;
+
+        // Pridanie Admin tlačidiel do pravého boxu bunky
+        var sideBox = document.querySelector("#cellDetailContent .detail-sidebox");
+        if (sideBox && isAdmin) {
+          var admWrap = document.createElement("div");
+          admWrap.className = "card-admin-tools";
+          admWrap.innerHTML =
+            '<button type="button" class="adm-btn gold" style="width:100%;" onclick="openCellEditorModal(\'' + cellKey + '\')">📷 Upraviť túto bunku / Nahrať fotky</button>' +
+            '<button type="button" class="adm-btn danger" style="width:100%;" onclick="deleteTechCell(\'' + cellKey + '\')">🗑️ Zmazať túto bunku</button>';
+          sideBox.appendChild(admWrap);
+        }
+
+        // Ak má bunka nahrané vlastné fotky cez web, vložíme ich do pozadia bunky
+        if (d.mediaType === "photos") {
+          var uploaded = await fetchMediaPhotos("cell_" + cellKey);
+          if (uploaded && uploaded.length) {
+            var frame = document.getElementById("activeCellMediaFrame");
+            if (frame) {
+              frame.querySelectorAll(".cell-bg-slide, video").forEach(function(el) { el.remove(); });
+              uploaded.slice().reverse().forEach(function(src, idx) {
+                var im = document.createElement("img");
+                im.src = src;
+                im.className = "cell-bg-slide" + (idx === uploaded.length - 1 ? " active-slide" : "");
+                frame.insertBefore(im, frame.firstChild);
+              });
+            }
+          }
+        }
+      };
+
+      // =========================================================================
+      // PRIHLÁSENIE DO SPRÁVY WEBU + MODALY NA TVORBU A MAZANIE BUNIEK
+      // =========================================================================
+      function updateAdminStatusUI() {
+        var badge = document.getElementById("hmSbBadge");
+        if (badge) {
+          badge.innerHTML = sbClient
+            ? '<span style="color:#34d399;">☁️ Supabase aktívny (vidia všetci)</span>'
+            : '<span style="color:#fbbf24; cursor:pointer;" onclick="promptSupabaseKeys()">⚠️ Len lokálne (klikni pre zadanie Supabase kľúča)</span>';
+        }
+      }
+
+      window.promptSupabaseKeys = function() {
+        var u = prompt("Zadaj Supabase Project URL:", cfgUrl || "https://jjelniisgvhvrpmjwrkvg.supabase.co");
+        if (!u) return;
+        var k = prompt("Zadaj Supabase Publishable / Anon Key (pre trvalé zobrazenie všetkým ho vlož aj do index.html v KROKU 6):", cfgKey || "");
+        if (!k) return;
+        localStorage.setItem("hm_web_sb_url", u.trim());
+        localStorage.setItem("hm_web_sb_key", k.trim());
+        location.reload();
+      };
+
+      function toggleHmAdminLogin() {
+        if (isAdmin) {
+          logoutHmAdmin();
+          return;
+        }
+        var entered = prompt("Zadaj Admin PIN pre úpravu webu HelMcore:");
+        if (!entered) return;
+        adminPin = entered.trim();
+        sessionStorage.setItem("hm_web_pin", adminPin);
+        isAdmin = true;
+        document.getElementById("hmAdminBar").classList.add("active");
+        updateAdminStatusUI();
+        renderGalleryUI();
+        if (document.getElementById("page-cells").classList.contains("active")) {
+          openCellDetail(activeCellKeyNow);
+        }
+      }
+
+      window.logoutHmAdmin = function() {
+        isAdmin = false;
+        adminPin = "";
+        sessionStorage.removeItem("hm_web_pin");
+        document.getElementById("hmAdminBar").classList.remove("active");
+        renderGalleryUI();
+        if (document.getElementById("page-cells").classList.contains("active")) {
+          openCellDetail(activeCellKeyNow);
+        }
+      };
+
+      // --- EDITOR PRE REALIZÁCIE VO FOTOGALÉRII ---
+      var tempModalPhotos = [];
+      window.openGalleryEditorModal = async function(idx) {
+        var item = idx !== null ? window.GALLERY_LIST[idx] : {
+          id: "gal_" + Date.now(),
+          loc: "KOŠICE A OKOLIE • REALIZÁCIA",
+          title: "",
+          desc: "",
+          tags: ["Silnoprúd", "HelMcore"],
+          thumb: null,
+          photoCount: 0
+        };
+        tempModalPhotos = await fetchMediaPhotos(item.id);
+        tempModalPhotos = tempModalPhotos.slice();
+
+        var box = document.getElementById("hmEditorBody");
+        box.innerHTML =
+          '<h3 style="color:var(--gold); margin-bottom:12px;">' + (idx !== null ? '✏️ Upraviť realizáciu & fotky' : '➕ Pridať novú realizáciu') + '</h3>' +
+          '<label style="font-size:12px; color:#9ca3af;">Lokalita a kategória (zlatý riadok hore)</label>' +
+          '<input type="text" id="edGalLoc" value="' + escAttr(item.loc) + '" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Názov zákazky / stavby *</label>' +
+          '<input type="text" id="edGalTitle" value="' + escAttr(item.title) + '" placeholder="napr. Elektroinštalácia VŠOÚG Košice" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Popis vykonaných prác</label>' +
+          '<textarea id="edGalDesc" rows="3">' + escHtml(item.desc) + '</textarea>' +
+          '<label style="font-size:12px; color:#9ca3af;">Štítky oddelené čiarkou</label>' +
+          '<input type="text" id="edGalTags" value="' + escAttr((item.tags || []).join(", ")) + '" />' +
+          '<div style="margin:10px 0; padding:12px; border:1px dashed var(--gold); border-radius:8px; background:#080a0f;">' +
+            '<label class="adm-btn gold" style="display:inline-block; cursor:pointer; margin-bottom:8px;">' +
+              '📷 Vybrať a nahrať fotky z mobilu / PC' +
+              '<input type="file" accept="image/*" multiple onchange="handleCmsPhotoPick(event)" style="display:none;" />' +
+            '</label>' +
+            '<div id="cmsPhotoPreviewGrid" class="cms-photo-strip"></div>' +
+          '</div>' +
+          '<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">' +
+            '<button type="button" class="adm-btn" onclick="closeHmEditorModal()">Zrušiť</button>' +
+            '<button type="button" class="adm-btn gold" onclick="saveGalleryModal(' + (idx !== null ? idx : 'null') + ', \'' + item.id + '\')">💾 Uložiť na web</button>' +
+          '</div>';
+
+        renderTempPhotosGrid();
+        document.getElementById("hmEditorModal").classList.add("open");
+      };
+
+      window.handleCmsPhotoPick = async function(ev) {
+        var files = Array.from(ev.target.files || []);
+        for (var i = 0; i < files.length; i++) {
+          var compressed = await resizeImageToDataUrl(files[i], 1150, 0.76);
+          tempModalPhotos.push(compressed);
+        }
+        ev.target.value = "";
+        renderTempPhotosGrid();
+      };
+
+      window.removeTempPhoto = function(pIdx) {
+        tempModalPhotos.splice(pIdx, 1);
+        renderTempPhotosGrid();
+      };
+
+      function renderTempPhotosGrid() {
+        var g = document.getElementById("cmsPhotoPreviewGrid");
+        if (!g) return;
+        if (!tempModalPhotos.length) {
+          g.innerHTML = '<span style="font-size:12px; color:#9ca3af;">Zatiaľ žiadne fotky.</span>';
+          return;
+        }
+        g.innerHTML = tempModalPhotos.map(function(src, i) {
+          return '<div class="cms-photo-item">' +
+            '<img src="' + src + '" alt="" />' +
+            '<button type="button" class="cms-photo-del" onclick="removeTempPhoto(' + i + ')">✕</button>' +
+          '</div>';
+        }).join("");
+      }
+
+      window.saveGalleryModal = async function(idx, itemId) {
+        var title = document.getElementById("edGalTitle").value.trim();
+        if (!title) return alert("Zadaj názov realizácie.");
+
+        // Vytvorenie malej titulnej miniatúry pre rýchle načítanie karty
+        var coverThumb = tempModalPhotos.length ? tempModalPhotos[0] : null;
+        var updatedObj = {
+          id: itemId,
+          loc: document.getElementById("edGalLoc").value.trim(),
+          title: title,
+          desc: document.getElementById("edGalDesc").value.trim(),
+          tags: document.getElementById("edGalTags").value.split(",").map(function(s) { return s.trim(); }).filter(Boolean),
+          thumb: coverThumb,
+          photoCount: tempModalPhotos.length
+        };
+
+        var okMedia = await saveMediaPhotos(itemId, tempModalPhotos);
+        if (!okMedia) return;
+
+        if (idx !== null) window.GALLERY_LIST[idx] = updatedObj;
+        else window.GALLERY_LIST.unshift(updatedObj);
+
+        var okCfg = await saveMainConfigToCloud();
+        if (!okCfg) return;
+
+        closeHmEditorModal();
+        renderGalleryUI();
+        openPage("gallery");
+      };
+
+      window.deleteGalleryItem = async function(idx) {
+        var item = window.GALLERY_LIST[idx];
+        if (!item || !confirm("Naozaj zmazať realizáciu '" + item.title + "'?")) return;
+        window.GALLERY_LIST.splice(idx, 1);
+        if (sbClient) {
+          await sbClient.rpc("delete_helmcore_web_cms", { p_pin: adminPin, p_id: "media_" + item.id });
+        }
+        await saveMainConfigToCloud();
+        renderGalleryUI();
+      };
+
+      // --- EDITOR PRE TECHNOLOGICKÉ BUNKY (SLUŽBY) ---
+      window.openCellEditorModal = async function(cellKey) {
+        var isNew = !cellKey;
+        var key = cellKey || ("bunka_" + Date.now());
+        var c = !isNew ? window.CELL_DATA[key] : {
+          shortTab: "Nová bunka",
+          code: "BUNKA // HELMCORE TECHNOLÓGIE",
+          homeTitle: "",
+          homeDesc: "",
+          title: "",
+          desc: "",
+          bullets: ["Prvý bod realizácie", "Druhý bod realizácie", "Odovzdávací protokol a servis"],
+          mediaType: "photos",
+          videoSrc: "",
+          photos: [],
+          mediaLabel: "📸 Fotogaléria realizácií HelMcore",
+          chip: "Silnoprúd & Rozvádzače"
+        };
+
+        tempModalPhotos = await fetchMediaPhotos("cell_" + key);
+        tempModalPhotos = tempModalPhotos.slice();
+
+        var box = document.getElementById("hmEditorBody");
+        box.innerHTML =
+          '<h3 style="color:var(--gold); margin-bottom:12px;">' + (isNew ? '➕ Vytvoriť novú technologickú bunku' : '✏️ Upraviť technologickú bunku') + '</h3>' +
+          '<label style="font-size:12px; color:#9ca3af;">Krátky názov na tlačidle a karte úvodu *</label>' +
+          '<input type="text" id="edCellHomeTitle" value="' + escAttr(c.homeTitle || c.title) + '" placeholder="napr. Priemyselná automatizácia" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Krátky popis na úvodnej karte</label>' +
+          '<input type="text" id="edCellHomeDesc" value="' + escAttr(c.homeDesc || '') + '" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Hlavný veľký nadpis vo vnútri bunky *</label>' +
+          '<input type="text" id="edCellTitle" value="' + escAttr(c.title) + '" />' +
+          '<label style="font-size:12px; color:#9ca3af;">Podrobný popis v bunke</label>' +
+          '<textarea id="edCellDesc" rows="2">' + escHtml(c.desc) + '</textarea>' +
+          '<label style="font-size:12px; color:#9ca3af;">Odrážky s bleskom (každý bod na nový riadok)</label>' +
+          '<textarea id="edCellBullets" rows="4">' + escHtml((c.bullets || []).join("\n")) + '</textarea>' +
+          '<label style="font-size:12px; color:#9ca3af;">Pozadie bunky (Fotky nahrané cez web ALEBO MP4 video z GitHubu)</label>' +
+          '<select id="edCellMediaType">' +
+            '<option value="photos" ' + (c.mediaType === 'photos' ? 'selected' : '') + '>📸 Fotky nahrané priamo tu cez web</option>' +
+            '<option value="video" ' + (c.mediaType === 'video' ? 'selected' : '') + '>🎬 Video súbor .mp4 (z GitHubu)</option>' +
+          '</select>' +
+          '<label style="font-size:12px; color:#9ca3af;">Názov .mp4 videa v GitHube (len ak je zvolené Video – napr. rozvadzace.mp4)</label>' +
+          '<input type="text" id="edCellVideoSrc" value="' + escAttr(c.videoSrc || '') + '" placeholder="rozvadzace.mp4" />' +
+          '<div style="margin:8px 0; padding:12px; border:1px dashed var(--gold); border-radius:8px; background:#080a0f;">' +
+            '<label class="adm-btn gold" style="display:inline-block; cursor:pointer; margin-bottom:8px;">' +
+              '📷 Nahrať fotky do pozadia tejto bunky' +
+              '<input type="file" accept="image/*" multiple onchange="handleCmsPhotoPick(event)" style="display:none;" />' +
+            '</label>' +
+            '<div id="cmsPhotoPreviewGrid" class="cms-photo-strip"></div>' +
+          '</div>' +
+          '<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">' +
+            '<button type="button" class="adm-btn" onclick="closeHmEditorModal()">Zrušiť</button>' +
+            '<button type="button" class="adm-btn gold" onclick="saveTechCellModal(\'' + key + '\')">💾 Uložiť bunku</button>' +
+          '</div>';
+
+        renderTempPhotosGrid();
+        document.getElementById("hmEditorModal").classList.add("open");
+      };
+
+      window.saveTechCellModal = async function(key) {
+        var homeTitle = document.getElementById("edCellHomeTitle").value.trim();
+        var fullTitle = document.getElementById("edCellTitle").value.trim() || homeTitle;
+        if (!homeTitle) return alert("Zadaj aspoň názov bunky.");
+
+        var mediaType = document.getElementById("edCellMediaType").value;
+        if (tempModalPhotos.length > 0 && !document.getElementById("edCellVideoSrc").value.trim()) {
+          mediaType = "photos";
+        }
+
+        var existing = window.CELL_DATA[key] || {};
+        window.CELL_DATA[key] = {
+          num: existing.num || "01",
+          shortTab: homeTitle,
+          code: existing.code || ("BUNKA // " + homeTitle.toUpperCase()),
+          homeTitle: homeTitle,
+          homeDesc: document.getElementById("edCellHomeDesc").value.trim() || fullTitle,
+          title: fullTitle,
+          desc: document.getElementById("edCellDesc").value.trim(),
+          bullets: document.getElementById("edCellBullets").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean),
+          mediaType: mediaType,
+          videoSrc: document.getElementById("edCellVideoSrc").value.trim(),
+          photos: existing.photos || [],
+          mediaLabel: mediaType === "video" ? "🎬 Video ukážka HelMcore" : "📸 Fotodokumentácia realizácií HelMcore",
+          chip: existing.chip || homeTitle
+        };
+
+        var okM = await saveMediaPhotos("cell_" + key, tempModalPhotos);
+        if (!okM) return;
+        var okC = await saveMainConfigToCloud();
+        if (!okC) return;
+
+        closeHmEditorModal();
+        rebuildAllCellsUI();
+        openCellDetail(key);
+      };
+
+      window.deleteTechCell = async function(key) {
+        var keys = Object.keys(window.CELL_DATA);
+        if (keys.length <= 1) return alert("Aspoň jedna bunka musí na webe zostať.");
+        var c = window.CELL_DATA[key];
+        if (!confirm("Naozaj chceš vymazať celú bunku '" + (c.homeTitle || c.title) + "'?")) return;
+
+        delete window.CELL_DATA[key];
+        if (sbClient) {
+          await sbClient.rpc("delete_helmcore_web_cms", { p_pin: adminPin, p_id: "media_cell_" + key });
+        }
+        await saveMainConfigToCloud();
+        rebuildAllCellsUI();
+        openCellDetail(Object.keys(window.CELL_DATA)[0]);
+      };
+
+      window.closeHmEditorModal = function() {
+        document.getElementById("hmEditorModal").classList.remove("open");
+      };
+
+      // =========================================================================
+      // LIGHTBOX PREHRÁVAČ FOTIEK PRE ZÁKAZNÍKOV
+      // =========================================================================
+      var lbPhotos = [];
+      var lbIdx = 0;
+      window.openHmLightbox = async function(itemId, title) {
+        var photos = await fetchMediaPhotos(itemId);
+        if (!photos || !photos.length) return;
+        lbPhotos = photos;
+        lbIdx = 0;
+        document.getElementById("lbTitle").textContent = title;
+        updateLbFrame();
+        document.getElementById("hmLightboxModal").classList.add("open");
+      };
+      window.stepLightbox = function(dir) {
+        if (!lbPhotos.length) return;
+        lbIdx = (lbIdx + dir + lbPhotos.length) % lbPhotos.length;
+        updateLbFrame();
+      };
+      function updateLbFrame() {
+        document.getElementById("lbImage").src = lbPhotos[lbIdx];
+        document.getElementById("lbCounter").textContent = (lbIdx + 1) + " / " + lbPhotos.length;
+      }
+      window.closeHmLightbox = function() {
+        document.getElementById("hmLightboxModal").classList.remove("open");
+      };
+
+      function escHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function escAttr(s) { return escHtml(s); }
+
+      // Prvotné vykreslenie a stiahnutie najnovších dát zo Supabase
+      rebuildAllCellsUI();
+      renderGalleryUI();
+      loadFromCloud();
+    })();
+  </script>
 </body>
 </html>
