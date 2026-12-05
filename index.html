@@ -4233,5 +4233,19 @@
       });
     })();
   </script>
-</body>
-</html>
+<!-- ŠTART VŽDY NA ÚVODE STRÁNKY -->
+  <script>
+    (function forceStartAtTop() {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      // Pri načítaní alebo obnovení stránky odstránime #bunka-... z URL a skočíme na Úvod
+      if (window.location.hash) {
+        history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      }
+      window.scrollTo(0, 0);
+      window.addEventListener('load', function() {
+        setTimeout(function() { window.scrollTo(0, 0); }, 20);
+      });
+    })();
+  </script>
