@@ -4233,19 +4233,655 @@
       });
     })();
   </script>
-<!-- ŠTART VŽDY NA ÚVODE STRÁNKY -->
+<!-- KROK 10: OPRAVA PREPÍNANIA BUNIEK A ŠTARTU NA ÚVODE + BEŽIACE RECENZIE + PROCES, NACENENIE & ZNAČKY + H1 SEO -->
+  <style>
+    /* Oprava preklepu z riadku 24 (- namiesto *) */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* H1 štítok pre Google so zachovaním pôvodného vzhľadu patentovej pečate */
+    h1.patent-stamp {
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 18px 0;
+    }
+
+    /* BEŽIACI PÁS RECENZIÍ POD TECHNOLOGICKÝMI BUNKAMI */
+    .hm-reviews-wrap {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(212, 175, 55, 0.28);
+      position: relative;
+      z-index: 3;
+    }
+    .hm-reviews-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hm-reviews-marquee {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+      padding: 6px 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    }
+    .hm-reviews-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+      animation: hmReviewsScroll 42s linear infinite;
+    }
+    .hm-reviews-marquee:hover .hm-reviews-track,
+    .hm-reviews-marquee:active .hm-reviews-track {
+      animation-play-state: paused;
+    }
+    @keyframes hmReviewsScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .hm-rev-card {
+      width: 340px;
+      flex-shrink: 0;
+      background: rgba(11, 14, 21, 0.86);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    }
+    .hm-rev-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .hm-rev-stars { color: #fbbf24; letter-spacing: 1.5px; font-weight: 900; }
+    .hm-rev-tag {
+      font-size: 10.5px;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .hm-rev-text {
+      font-size: 13.3px;
+      color: #e5e7eb;
+      font-style: italic;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .hm-rev-author {
+      font-size: 12px;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hm-rev-author strong { color: #fff; }
+
+    /* 4 KROKY SPOLUPRÁCE + FÉROVÉ NACENENIE + QR PASPORT + ZNAČKY */
+    .hm-trust-band {
+      position: relative;
+      z-index: 3;
+      padding: 44px 0 36px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      background: linear-gradient(180deg, rgba(8, 10, 15, 0.78) 0%, rgba(11, 14, 21, 0.92) 100%);
+    }
+    .hm-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin: 20px 0 28px;
+    }
+    .hm-step-box {
+      background: rgba(15, 19, 28, 0.84);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .hm-step-num {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .hm-step-box h3 { font-size: 16.5px; color: #fff; margin-bottom: 6px; }
+    .hm-step-box p { font-size: 13px; color: #cbd5e1; }
+
+    .hm-pricing-qr-split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .hm-pq-card {
+      background: rgba(12, 15, 23, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .hm-pq-list { list-style: none; margin: 12px 0 0; padding: 0; }
+    .hm-pq-list li {
+      font-size: 13.5px;
+      color: #e5e7eb;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hm-brands-strip {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      text-align: center;
+    }
+    .hm-brands-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .hm-brands-pills span {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #f3f4f6;
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    @media (max-width: 880px) {
+      .hm-pricing-qr-split { grid-template-columns: 1fr; }
+      .hm-rev-card { width: 295px; }
+    }
+  </style>
+
   <script>
-    (function forceStartAtTop() {
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
+    (function applyStep10FixesReviewsAndSeo() {
+      // =====================================================================
+      // 1. TVRDÝ ŠTART NA ÚVODE PRI KAŽDOM OTVORENÍ / OBNOVENÍ STRÁNKY
+      // =====================================================================
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
       }
-      // Pri načítaní alebo obnovení stránky odstránime #bunka-... z URL a skočíme na Úvod
       if (window.location.hash) {
         history.replaceState(null, document.title, window.location.pathname + window.location.search);
       }
       window.scrollTo(0, 0);
-      window.addEventListener('load', function() {
-        setTimeout(function() { window.scrollTo(0, 0); }, 20);
+
+      // Poistka proti starému setTimeout(..., 150) z Kroku 8, ktorý prepínal stránku späť na bunky
+      var bootGuardActive = true;
+      setTimeout(function() { bootGuardActive = false; }, 450);
+
+      var _baseOpenPage = window.openPage;
+      window.openPage = function(pageKey) {
+        if (bootGuardActive && pageKey === "cells") return;
+        _baseOpenPage(pageKey);
+        if (pageKey === "home" && window.location.hash) {
+          history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+      };
+
+      // Vynútenie Úvodu hneď pri štarte
+      _baseOpenPage("home");
+      window.addEventListener("load", function() {
+        _baseOpenPage("home");
+        setTimeout(function() { window.scrollTo(0, 0); }, 30);
       });
+
+      // =====================================================================
+      // 2. OPRAVA H1 PRE GOOGLE (ZACHOVANÝ VIZUÁL ÚVODU NA 100 %)
+      // =====================================================================
+      var heroWrap = document.querySelector(".history-content-wrap");
+      if (heroWrap) {
+        var oldStamp = heroWrap.querySelector(".patent-stamp");
+        var oldH1 = heroWrap.querySelector("h1.history-title");
+        if (oldStamp && oldH1) {
+          var seoH1 = document.createElement("h1");
+          seoH1.className = "patent-stamp";
+          seoH1.innerHTML = "⚙ Elektroinštalácie Košice • Výroba NN rozvádzačov • EPS, Ajax & Bleskozvody — HelMcore s. r. o.";
+          oldStamp.parentNode.replaceChild(seoH1, oldStamp);
+
+          var visualH2 = document.createElement("h2");
+          visualH2.className = "history-title";
+          visualH2.innerHTML = oldH1.innerHTML;
+          oldH1.parentNode.replaceChild(visualH2, oldH1);
+        }
+      }
+
+      // =====================================================================
+      // 3. GARANCIA FUNKČNOSTI VŠETKÝCH 7 BUNIEK (OPRAVA ZASEKNUTÝCH ZÁLOŽIEK 05/06)
+      // =====================================================================
+      var REQUIRED_CELLS = {
+        elektro: {
+          num: "01", shortTab: "01 • Elektroinštalácie & NN", code: "BUNKA 01 // SILNOPRÚDOVÉ ELEKTROINŠTALÁCIE",
+          homeTitle: "Elektroinštalácie & NN prípojky",
+          homeDesc: "Kompletné silnoprúdové rozvody pre priemyselné haly, prevádzky, byty a rodinné domy vrátane NN prípojok.",
+          title: "Kompletné elektroinštalácie a realizácia NN prípojok",
+          desc: "Silnoprúdové rozvody zrealizované od výkopu prípojky a jadrovo vŕtaných prestupov až po finálnu kompletáž prístrojov a prípravu na východiskovú revíziu.",
+          bullets: [
+            "Kompletné elektroinštalácie pre priemyselné haly, komerčné prevádzky, byty a rodinné domy",
+            "Realizácia NN prípojok, elektromerových rozvádzačov a hlavných domových vedení",
+            "Káblové žľaby, nosné trasy, priemyselné prívody a čisté jadrové vŕtanie prestupov",
+            "Dôsledné značenie trás, meranie izolačných stavov a podklady ku kolaudácii"
+          ],
+          mediaType: "video", videoSrc: "elektro.mp4", mediaLabel: "🎬 Video z realizácie elektroinštalácií", chip: "Silnoprúd & Rozvádzače"
+        },
+        rozvadzace: {
+          num: "02", shortTab: "02 • Výroba rozvádzačov", code: "BUNKA 02 // VLASTNÁ VÝROBA ROZVÁDZAČOV",
+          homeTitle: "Výroba NN rozvádzačov na mieru",
+          homeDesc: "Čisto vyviazané rozvádzače z vlastnej dielne s kusovou skúškou, schémou zapojenia, štítkom a QR pasportom.",
+          title: "Vlastná výroba, vyzbrojovanie a skúšky NN rozvádzačov",
+          desc: "Každý rozvádzač staviame s dôrazom na tepelnú rezervu, prehľadné vyviazanie vodičov, návlečkové značenie a okamžitú servisnú orientáciu.",
+          bullets: [
+            "Výroba domových, bytových, komerčných a priemyselných rozvádzačov na mieru",
+            "Protokol o kusovej skúške, výrobný štítok, jednopólová schéma a očíslovanie okruhov",
+            "Osadenie prepäťových ochrán SPD, prúdových chráničov a merania spotreby",
+            "Nalepený QR pasport HelMcore pre okamžitý prístup k dokumentácii rozvádzača"
+          ],
+          mediaType: "video", videoSrc: "rozvadzace.mp4", mediaLabel: "🎬 Video výroby rozvádzačov HelMcore", chip: "Silnoprúd & Rozvádzače"
+        },
+        bleskozvody: {
+          num: "03", shortTab: "03 • Bleskozvody HVI & FTV", code: "BUNKA 03 // OCHRANA PRED BLESKOM & FTV",
+          homeTitle: "Bleskozvody (HVI vodiče) & Fotovoltika",
+          homeDesc: "Klasické aj izolované HVI bleskozvody, zdokumentované uzemnenia pred zasypaním a montáž FTV elektrární.",
+          title: "Bleskozvody vrátane HVI vodičov, Uzemnenia & Fotovoltika",
+          desc: "Spoľahlivá ochrana striech, fasád a technológií pred priamym úderom blesku a prepätím vrátane fotodokumentácie zemničov v ryhe.",
+          bullets: [
+            "Montáž klasických zachytávacích sústav aj vysokonapäťovo izolovaných HVI vodičov",
+            "Realizácia uzemňovacích sústav (FeZn / nerez) s fotodokumentáciou spojov pred zasypaním",
+            "Ochranné pospojovanie a koordinácia zvodičov prepätia SPD T1+T2",
+            "Odborná montáž a zapojenie fotovoltických systémov (FTV) s bezpečným DC istením"
+          ],
+          mediaType: "video", videoSrc: "bleskozvody.mp4", mediaLabel: "🎬 Video z montáže bleskozvodov / HVI", chip: "Bleskozvod HVI / FTV"
+        },
+        security: {
+          num: "04", shortTab: "04 • Ajax EZS, CCTV & VTO", code: "BUNKA 04 // TAKTICKÉ ZABEZPEČENIE OBJEKTOV",
+          homeTitle: "Zabezpečenie Ajax, Kamery & VTO",
+          homeDesc: "Certifikovaná montáž zabezpečovacích systémov Ajax, IP kamier Dahua a prístupových videovrátnikov.",
+          title: "Certifikované systémy Ajax EZS, Kamery Dahua & Videovrátniky",
+          desc: "Profesionálna ochrana firiem, skladov, prevádzok a rodinných domov s okamžitou notifikáciou a živým náhľadom v jednej aplikácii.",
+          bullets: [
+            "Certifikovaná inštalácia bezdrôtových a drôtových (Fibra) systémov Ajax Grade 2 / Grade 3",
+            "IP kamerové systémy Dahua s inteligentnou detekciou osôb/vozidiel a nočným farebným obrazom",
+            "IP videovrátniky s RFID čítačkou čipov a diaľkovým ovládaním brán a dverí",
+            "Zaškolenie obsluhy, nastavenie prístupových práv a poučenie k GDPR označeniu"
+          ],
+          mediaType: "video", videoSrc: "ajax.mp4", mediaLabel: "🎬 Video ukážka zabezpečenia Ajax & CCTV", chip: "Ajax EZS / CCTV / VTO"
+        },
+        fire: {
+          num: "05", shortTab: "05 • EPS Aritech & HSP", code: "BUNKA 05 // POŽIARNA BEZPEČNOSŤ BUDOV",
+          homeTitle: "Systémy EPS Aritech, HSP & CBS",
+          homeDesc: "Elektrická požiarna signalizácia, hlasová signalizácia požiaru, požiarne náväznosti a odvetranie únikových ciest.",
+          title: "Elektrická požiarna signalizácia EPS Aritech, HSP & CBS",
+          desc: "Realizácia, programovanie a komplexné funkčné skúšky požiarnych systémov s plnou legislatívnou dokumentáciou pri odovzdaní.",
+          bullets: [
+            "Montáž a programovanie adresovateľných ústrední EPS Aritech a požiarnych slučiek",
+            "Riadenie požiarnych náväzností – VZT, požiarne klapky, výťahy a kaskádové odvetranie únikových ciest",
+            "Hlasová signalizácia požiaru (HSP) a centrálne batériové systémy núdzového osvetlenia (CBS)",
+            "Vystavenie Prevádzkovej knihy EPS a stručného návodu obsluhy priamo k ústredni"
+          ],
+          mediaType: "video", videoSrc: "eps.mp4", mediaLabel: "🎬 Video ukážka systému EPS Aritech", chip: "EPS Aritech / HSP"
+        },
+        smart: {
+          num: "06", shortTab: "06 • Smart Ampio/DALI & Optika", code: "BUNKA 06 // SMART BUDOVY & OPTICKÉ SIETE",
+          homeTitle: "Smart Ampio / DALI & Optika",
+          homeDesc: "Inteligentné riadenie budov Ampio, zbernicové osvetlenie DALI, dátové RACKy a zváranie optických vlákien.",
+          title: "Inteligentné inštalácie Ampio, DALI osvetlenie & Optika",
+          desc: "Automatizácia osvetlenia, tienenia a vykurovania spojená s čistou štruktúrovanou kabelážou a zváranou optickou chrbticou.",
+          bullets: [
+            "Návrh a oživenie smart systémov Ampio pre maximálny komfort a úsporu energií",
+            "Digitálne zbernicové riadenie svietidiel a svetelných scén štandardom DALI",
+            "Štruktúrovaná kabeláž, precízne vyväzovanie dátových RACKov a záložné zdroje UPS",
+            "Zafukovanie a zváranie optických vlákien vrátane merania a osadenia ODF vaní"
+          ],
+          mediaType: "photos", photos: ["ampio-1.jpg", "ampio-2.jpg", "ampio-3.jpg"], mediaLabel: "📸 Fotogaléria realizácií Ampio, DALI & Optiky", chip: "Smart Ampio / DALI / Optika"
+        },
+        servis: {
+          num: "07", shortTab: "07 • Záručný & pozáručný servis", code: "BUNKA 07 // ZÁRUČNÝ A POZÁRUČNÝ SERVIS",
+          homeTitle: "Záručný & pozáručný servis",
+          homeDesc: "Pravidelné štvrťročné a ročné kontroly podľa vyhlášky, profylaktika, výmeny AKU/HDD a servisný zásah.",
+          title: "Záručný, pozáručný servis a pravidelné odborné kontroly",
+          desc: "Odovzdaním stavby naša práca nekončí. Držíme ochrannú ruku nad spoľahlivou prevádzkou vašich systémov a strážime zákonné termíny kontrol za vás.",
+          bullets: [
+            "Štvrťročné a ročné odborné kontroly EPS a HSP v zmysle § 15 vyhlášky MV SR č. 726/2002 Z. z.",
+            "Ročné profylaktické kontroly EZS, čistenie kamerových systémov CCTV a údržba RACKov",
+            "Automatické sledovanie životnosti záložných akumulátorov (AKU), UPS a diskov HDD + SMS notifikácie",
+            "Rýchly záručný a pozáručný poruchový servis so zmluvne garantovaným reakčným časom (SLA)"
+          ],
+          mediaType: "video", videoSrc: "servis.mp4", mediaLabel: "🛠️ Servisná podpora a kontroly HelMcore", chip: "Pravidelný servis a kontroly"
+        }
+      };
+
+      function ensureAllSevenCells() {
+        if (!window.CELL_DATA) window.CELL_DATA = {};
+        // Odstránime starý duplicitný kľúč 'silnoprud', ak v pamäti blokoval nové kľúče
+        if (window.CELL_DATA.silnoprud && !window.CELL_DATA.elektro) {
+          delete window.CELL_DATA.silnoprud;
+        }
+        var ordered = {};
+        ["elektro", "rozvadzace", "bleskozvody", "security", "fire", "smart", "servis"].forEach(function(k) {
+          ordered[k] = window.CELL_DATA[k] || REQUIRED_CELLS[k];
+        });
+        Object.keys(window.CELL_DATA).forEach(function(extraKey) {
+          if (extraKey !== "silnoprud" && !ordered[extraKey]) {
+            ordered[extraKey] = window.CELL_DATA[extraKey];
+          }
+        });
+        window.CELL_DATA = ordered;
+        if (typeof window.rebuildAllCellsUI === "function") {
+          window.rebuildAllCellsUI();
+        }
+      }
+
+      ensureAllSevenCells();
+      // Poistka aj po dotiahnutí starších dát zo Supabase (o 1.2s neskôr)
+      setTimeout(ensureAllSevenCells, 1200);
+
+      // =====================================================================
+      // 4. BEŽIACI PÁS RECENZIÍ V BUNKÁCH + SPRÁVA RECENZIÍ CEZ ADMIN LIŠTU
+      // =====================================================================
+      var sbUrl = "";
+      var sbKey = "";
+      document.querySelectorAll("script").forEach(function(sc) {
+        var t = sc.textContent || "";
+        var u = t.match(/var\s+WEB_SUPABASE_URL\s*=\s*["']([^"']+)["']/);
+        var k = t.match(/var\s+WEB_SUPABASE_ANON_KEY\s*=\s*["']([^"']+)["']/);
+        if (u && u[1]) sbUrl = u[1].trim();
+        if (k && k[1]) sbKey = k[1].trim();
+      });
+      var sbRev = (sbUrl && sbKey && window.supabase) ? window.supabase.createClient(sbUrl, sbKey) : null;
+
+      var DEFAULT_REVIEWS = [
+        {
+          author: "Prevádzka salónu, Košice",
+          service: "Silnoprúd & Rozvádzač",
+          text: "Čistá robota od drážkovania až po zapojenie rozvádzača a svietidiel. Všetko prebehlo presne podľa dohody, okruhy ukážkovo popísané a odovzdané s protokolom."
+        },
+        {
+          author: "Správa komerčného objektu, Košice",
+          service: "EPS Aritech & Odvetranie",
+          text: "Oceňujeme odborný prístup pri programovaní požiarnych náväzností a odvetrania únikovej cesty, kompletnú funkčnú skúšku aj vystavenie Prevádzkovej knihy EPS."
+        },
+        {
+          author: "Majiteľ rodinného domu, Ždaňa",
+          service: "Kompletná elektroinštalácia & HVI",
+          text: "Rozvádzač vyviazaný ako z katalógu aj s nalepeným QR pasportom, nafotené uzemnenie pred zasypaním a žiadny neporiadok na stavbe. Maximálna spokojnosť."
+        },
+        {
+          author: "B2B sklad a administratíva, Prešov",
+          service: "Ajax Fibra & CCTV Dahua",
+          text: "Rýchla certifikovaná montáž zabezpečenia Ajax a kamier. Všetko máme v jednej aplikácii v mobile a termíny ročnej kontroly stráži systém za nás."
+        },
+        {
+          author: "Technický dozor investora, Košice",
+          service: "VN/NN & Zdravotnícka prevádzka",
+          text: "Dodržanie technických noriem, kusové skúšky rozvádzačov a podklady ku kolaudácii pripravené bez jedinej výhrady revízneho technika."
+        }
+      ];
+
+      window.HM_REVIEWS = JSON.parse(localStorage.getItem("hm_cms_reviews") || "null") || DEFAULT_REVIEWS;
+
+      function escR(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function injectReviewsContainer() {
+        var cellWrap = document.querySelector("#page-cells .cell-detail-wrap");
+        if (!cellWrap || document.getElementById("hmCellReviewsBox")) return;
+
+        var revSection = document.createElement("div");
+        revSection.id = "hmCellReviewsBox";
+        revSection.className = "hm-reviews-wrap";
+        cellWrap.appendChild(revSection);
+      }
+
+      window.renderCellReviewsTicker = function() {
+        injectReviewsContainer();
+        var box = document.getElementById("hmCellReviewsBox");
+        if (!box) return;
+
+        var adminNow = !!(document.getElementById("hmAdminBar") && document.getElementById("hmAdminBar").classList.contains("active"));
+        var list = (window.HM_REVIEWS && window.HM_REVIEWS.length) ? window.HM_REVIEWS : DEFAULT_REVIEWS;
+        // Zdvojíme zoznam pre plynulú nekonečnú slučku bez trhnutia
+        var loopItems = list.concat(list);
+
+        var cardsHtml = loopItems.map(function(r) {
+          return '<div class="hm-rev-card">' +
+            '<div>' +
+              '<div class="hm-rev-top">' +
+                '<span class="hm-rev-stars">★★★★★</span>' +
+                '<span class="hm-rev-tag">' + escR(r.service) + '</span>' +
+              '</div>' +
+              '<p class="hm-rev-text">„' + escR(r.text) + '“</p>' +
+            '</div>' +
+            '<div class="hm-rev-author">' +
+              '<strong>' + escR(r.author) + '</strong>' +
+              '<span style="color:#34d399; font-size:11px; font-weight:700;">✔ Overená realizácia</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        box.innerHTML =
+          '<div class="hm-reviews-head">' +
+            '<div>' +
+              '<span style="color:var(--gold); font-size:11.5px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;">Skúsenosti investorov a prevádzok</span>' +
+              '<h3 style="font-size:20px; color:#fff; margin-top:2px;">Čo hovoria zákazníci na prácu HelMcore</h3>' +
+            '</div>' +
+            (adminNow
+              ? '<button type="button" class="adm-btn gold" onclick="openReviewsManagerModal()">⭐ Pridať / upraviť recenzie</button>'
+              : '<span style="font-size:12px; color:#9ca3af;">Podržaním prsta alebo myši pás zastavíte</span>') +
+          '</div>' +
+          '<div class="hm-reviews-marquee">' +
+            '<div class="hm-reviews-track">' + cardsHtml + '</div>' +
+          '</div>';
+      };
+
+      // Tlačidlo ⭐ Recenzie do plávajúcej Admin lišty
+      var adminBar = document.getElementById("hmAdminBar");
+      if (adminBar) {
+        var btnRev = document.createElement("button");
+        btnRev.type = "button";
+        btnRev.className = "adm-btn gold";
+        btnRev.innerHTML = "⭐ Recenzie";
+        btnRev.onclick = function() { openReviewsManagerModal(); };
+        var badgeEl = document.getElementById("hmSbBadge");
+        adminBar.insertBefore(btnRev, badgeEl);
+
+        var revObs = new MutationObserver(function() { renderCellReviewsTicker(); });
+        revObs.observe(adminBar, { attributes: true, attributeFilter: ["class"] });
+      }
+
+      window.openReviewsManagerModal = function() {
+        var body = document.getElementById("hmEditorBody");
+        if (!body) return;
+
+        var rows = window.HM_REVIEWS.map(function(r, idx) {
+          return '<div style="background:#080a0f; border:1px solid #263042; border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">' +
+            '<div style="font-size:12.5px;">' +
+              '<strong style="color:var(--gold);">' + escR(r.author) + '</strong> <span style="color:#9ca3af;">(' + escR(r.service) + ')</span>' +
+              '<div style="color:#e5e7eb; margin-top:4px;">„' + escR(r.text) + '“</div>' +
+            '</div>' +
+            '<button type="button" class="adm-btn danger" onclick="deleteHmReview(' + idx + ')">✕</button>' +
+          '</div>';
+        }).join("");
+
+        body.innerHTML =
+          '<h3 style="color:var(--gold); margin-bottom:10px;">⭐ Správa recenzií v technologických bunkách</h3>' +
+          '<div style="max-height:240px; overflow-y:auto; margin-bottom:14px;">' + (rows || '<p style="color:#9ca3af; font-size:13px;">Zatiaľ žiadne recenzie.</p>') + '</div>' +
+          '<div style="border-top:1px solid #263042; padding-top:12px;">' +
+            '<strong style="font-size:13px; color:#fff; display:block; margin-bottom:8px;">➕ Pridať novú recenziu zákazníka:</strong>' +
+            '<input type="text" id="newRevAuthor" placeholder="Meno / Firma a mesto (napr. Peter K., rodinný dom Košice)" />' +
+            '<input type="text" id="newRevService" placeholder="Bunka / služba (napr. Výroba rozvádzača & revízia)" />' +
+            '<textarea id="newRevText" rows="3" placeholder="Text recenzie od zákazníka..."></textarea>' +
+            '<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">' +
+              '<button type="button" class="adm-btn" onclick="closeHmEditorModal()">Zavrieť</button>' +
+              '<button type="button" class="adm-btn gold" onclick="addHmReview()">💾 Pridať a uložiť na web</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("hmEditorModal").classList.add("open");
+      };
+
+      async function syncReviewsCloud() {
+        localStorage.setItem("hm_cms_reviews", JSON.stringify(window.HM_REVIEWS));
+        if (!sbRev) return true;
+        var pin = sessionStorage.getItem("hm_web_pin") || "";
+        var res = await sbRev.rpc("save_helmcore_web_cms", {
+          p_pin: pin,
+          p_id: "reviews_list",
+          p_payload: { reviews: window.HM_REVIEWS }
+        });
+        if (res.error) {
+          alert("Chyba uloženia recenzií do Supabase: " + res.error.message);
+          return false;
+        }
+        return true;
+      }
+
+      window.addHmReview = async function() {
+        var a = document.getElementById("newRevAuthor").value.trim();
+        var s = document.getElementById("newRevService").value.trim() || "Realizácia HelMcore";
+        var t = document.getElementById("newRevText").value.trim();
+        if (!a || !t) return alert("Vyplň meno/lokalitu aj text recenzie.");
+        window.HM_REVIEWS.unshift({ author: a, service: s, text: t });
+        if (await syncReviewsCloud()) {
+          renderCellReviewsTicker();
+          openReviewsManagerModal();
+        }
+      };
+
+      window.deleteHmReview = async function(idx) {
+        if (!confirm("Odstrániť túto recenziu?")) return;
+        window.HM_REVIEWS.splice(idx, 1);
+        if (await syncReviewsCloud()) {
+          renderCellReviewsTicker();
+          openReviewsManagerModal();
+        }
+      };
+
+      if (sbRev) {
+        sbRev.from("helmcore_web_cms").select("payload").eq("id", "reviews_list").maybeSingle().then(function(res) {
+          if (!res.error && res.data && res.data.payload && Array.isArray(res.data.payload.reviews) && res.data.payload.reviews.length) {
+            window.HM_REVIEWS = res.data.payload.reviews;
+            localStorage.setItem("hm_cms_reviews", JSON.stringify(window.HM_REVIEWS));
+            renderCellReviewsTicker();
+          }
+        });
+      }
+
+      renderCellReviewsTicker();
+
+      // =====================================================================
+      // 5. SEKČNÝ BLOK POD BUNKAMI NA ÚVODE: 4 KROKY + FÉROVÉ NACENENIE + QR PASPORT + ZNAČKY
+      // =====================================================================
+      var seoHub = document.getElementById("hmSeoHub");
+      var homeShowcase = document.querySelector("#page-home .lower-showcase-zone");
+      if (homeShowcase && !document.getElementById("hmTrustBand")) {
+        var band = document.createElement("div");
+        band.id = "hmTrustBand";
+        band.className = "hm-trust-band";
+        band.innerHTML =
+          '<div class="container">' +
+            '<span style="color:var(--gold); font-size:11.5px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase;">Jasné pravidlá od obhliadky po revíziu</span>' +
+            '<h2 style="font-size:26px; font-weight:900; margin-top:4px;">Ako prebieha spolupráca a <span style="color:var(--gold);">férové nacenenie zákazky</span></h2>' +
+
+            '<div class="hm-steps-grid">' +
+              '<div class="hm-step-box">' +
+                '<div class="hm-step-num">Krok 01 // Obhliadka & Projekt</div>' +
+                '<h3>Technická konzultácia v teréne</h3>' +
+                '<p>Prejdeme skutkový stav na stavbe alebo váš výkaz výmer, navrhneme optimálne trasy, istenie a upozorníme na riziká skôr, než sa zareže do steny.</p>' +
+              '</div>' +
+              '<div class="hm-step-box">' +
+                '<div class="hm-step-num">Krok 02 // Presný rozpočet</div>' +
+                '<h3>Jasná položková cenová ponuka</h3>' +
+                '<p>Žiadne odhady „od boku“. Dostanete prehľadne rozpísaný materiál a prácu bez umelého navyšovania počas realizácie.</p>' +
+              '</div>' +
+              '<div class="hm-step-box">' +
+                '<div class="hm-step-num">Krok 03 // Čistá montáž & Dielňa</div>' +
+                '<h3>Realizácia a výroba rozvádzača</h3>' +
+                '<p>Drážkovanie s priemyselným odsávaním, jadrové vŕtanie a rozvádzač vyzbrojený u nás v dielni s návlečkovým značením a kusovou skúškou.</p>' +
+              '</div>' +
+              '<div class="hm-step-box">' +
+                '<div class="hm-step-num">Krok 04 // Kolaudácia & Servis</div>' +
+                '<h3>Protokol, QR pasport & Revízia</h3>' +
+                '<p>Stavbu odovzdávame so schémou skutočného vyhotovenia, revíznymi podkladmi, QR pasportom rozvádzača a strážením zákonných kontrol.</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="hm-pricing-qr-split">' +
+              '<div class="hm-pq-card">' +
+                '<div style="color:var(--gold); font-size:11.5px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;">Transparentná cenotvorba • Platca DPH</div>' +
+                '<h3 style="font-size:20px; color:#fff; margin:4px 0 8px;">Prečo nepoužívame zavádzajúce cenníky „od“?</h3>' +
+                '<p style="font-size:13.5px; color:#cbd5e1;">Každá hala, prevádzka aj rodinný dom má iné murivo, dĺžky trás a požiarnu bezpečnosť. Namiesto lákavých cien bez príslušenstva naceníme vašu zákazku poctivo a kompletne:</p>' +
+                '<ul class="hm-pq-list">' +
+                  '<li>⚡ <strong>Rodinné domy & rozvádzače:</strong> Bezplatné nacenenie z projektu alebo po obhliadke (v cene rozvádzača je vždy kusová skúška, schéma, štítok a QR pasport).</li>' +
+                  '<li>🏢 <strong>Firmy, SVB & verejné zákazky (EVO):</strong> Položkové nacenenie podľa výkazu výmer so zmluvnou garanciou termínu.</li>' +
+                  '<li>🛠️ <strong>Zmluvný servis EPS / EZS:</strong> Jasný fixný paušál za štvrťročné a ročné vyhláškové kontroly bez skrytých výjazdov.</li>' +
+                '</ul>' +
+              '</div>' +
+
+              '<div class="hm-pq-card" style="display:flex; flex-direction:column; justify-content:space-between; background:radial-gradient(circle at top right, rgba(212,175,55,0.16), rgba(10,13,20,0.95));">' +
+                '<div>' +
+                  '<div style="color:#fff; background:rgba(212,175,55,0.2); border:1px solid var(--gold); display:inline-block; padding:3px 9px; border-radius:4px; font-size:11px; font-weight:800; margin-bottom:10px;">UNIKÁTNY ŠTANDARD HELMCORE</div>' +
+                  '<h3 style="font-size:20px; color:var(--gold); margin-bottom:8px;">📱 Digitálny QR pasport na každom rozvádzači</h3>' +
+                  '<p style="font-size:13.5px; color:#e5e7eb;">Revízny technik, údržbár alebo majiteľ len namieri telefón na štítok rozvádzača – okamžite vidí schému, dátum poslednej kontroly a jedným ťuknutím nahlási servisnú požiadavku priamo nášmu technikovi.</p>' +
+                '</div>' +
+                '<button type="button" class="btn-cta-top" style="width:100%; margin-top:16px; padding:12px;" onclick="openPage(\'contact\')">📐 Poslať projekt / vyžiadať obhliadku</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="hm-brands-strip">' +
+              '<span style="font-size:11.5px; color:#9ca3af; text-transform:uppercase; letter-spacing:1.5px; font-weight:700;">Certifikované technológie a komponenty, ktoré montujeme</span>' +
+              '<div class="hm-brands-pills">' +
+                '<span>Aritech EPS</span>' +
+                '<span>Ajax Fibra & Jeweller</span>' +
+                '<span>Ampio Smart Home</span>' +
+                '<span>DALI Lighting</span>' +
+                '<span>Dahua CCTV & VTO</span>' +
+                '<span>Noark / Eaton / Schneider</span>' +
+                '<span>DEHN / HVI Bleskozvody</span>' +
+                '<span>Deye & GoodWe FTV</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        if (seoHub) {
+          homeShowcase.insertBefore(band, seoHub);
+        } else {
+          homeShowcase.appendChild(band);
+        }
+      }
+
+      // Doplnenie výzvy na poslanie PDF výkazu výmer do dopytového formulára v Kontakte
+      var contactForm = document.querySelector("#page-contact form");
+      if (contactForm && !document.getElementById("hmProjectFileHint")) {
+        var hint = document.createElement("div");
+        hint.id = "hmProjectFileHint";
+        hint.style.cssText = "font-size:12px; color:#cbd5e1; background:rgba(212,175,55,0.08); border:1px dashed rgba(212,175,55,0.4); border-radius:6px; padding:9px 11px; margin-bottom:12px;";
+        hint.innerHTML = "📐 <strong>Máte pôdorys alebo výkaz výmer (PDF/XLS)?</strong> Odošlite krátky kontakt nižšie alebo priložte súbory priamo e-mailom na <a href=\"mailto:helmcore.29@gmail.com\" style=\"color:var(--gold); font-weight:700;\">helmcore.29@gmail.com</a>.";
+        var submitBtn = contactForm.querySelector('button[type="submit"]');
+        if (submitBtn) contactForm.insertBefore(hint, submitBtn);
+      }
     })();
   </script>
+</body>
+</html>
