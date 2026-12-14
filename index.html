@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elektroinštalácie Košice, Výroba rozvádzačov, Bleskozvody & EPS | HelMcore s. r. o.</title>
-  <meta name="description" content="HelMcore s. r. o. Košice – kompletné elektroinštalácie, NN prípojky, výroba rozvádzačov, HVI bleskozvody, fotovoltika, certifikované systémy Ajax EZS, Aritech EPS, Ampio a DALI na východnom Slovensku." />
+  <title>Elektroinštalácie Košice, Výroba rozvádzačov, EPS, Ajax & Bleskozvody | HelMcore s. r. o.</title>
+  <meta name="description" content="HelMcore s. r. o. Košice (IČO 57475393) – kompletné elektroinštalácie, NN prípojky, výroba rozvádzačov, bleskozvody HVI, EPS Aritech, alarmy Ajax, kamery, optika a servis na východnom Slovensku." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#07080a" />
   <link rel="canonical" href="https://helmcore.sk/" />
@@ -781,7 +781,7 @@
       <div class="history-hero">
 
         <!-- VEKTOROVÁ SCÉNA: PORCELÁNOVÉ IZOLÁTORY NA TRAVERZE + VODIČE POD PRÚDOM -->
-        <div class="powerline-backdrop" aria-hidden="true">
+        <div class="powerline-backdrop" aria-hidden="true" data-nosnippet>
           <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="currentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1197,7 +1197,7 @@
 
   </main>
 
-  <div class="cert-modal" id="certModal" onclick="closeCertModal()">
+  <div class="cert-modal" id="certModal" data-nosnippet onclick="closeCertModal()">
     <div class="cert-modal-box" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <strong id="modalCertTitle" style="color:#fff; font-size:17px;">Certifikát</strong>
@@ -1205,8 +1205,8 @@
       </div>
       <img id="modalCertImg" src="" alt="Sken certifikátu" style="max-height:65vh; max-width:100%; border:1px solid #333; border-radius:6px; margin-bottom:12px;" onerror="this.style.display='none'; document.getElementById('modalCertFallback').style.display='block';" />
       <div id="modalCertFallback" style="display:none; padding:28px; border:1px dashed var(--gold); border-radius:8px; background:#0d0f14; margin-bottom:12px;">
-        <div style="color:var(--gold); font-weight:800; margin-bottom:6px;">Pripravené pre tvoj originálny sken certifikátu</div>
-        <div style="font-size:13px; color:var(--muted);">Stačí do repozitára nahrať obrázok tohto certifikátu pod názvom <code id="modalFileHint" style="color:#fff;">cert-ajax.jpg</code> a zobrazí sa priamo tu na celú obrazovku.</div>
+        <div style="color:var(--gold); font-weight:800; margin-bottom:6px;">Originál oprávnenia a certifikátu HelMcore s. r. o.</div>
+        <div style="font-size:13px; color:var(--muted);">Originálny dokument (<code id="modalFileHint" style="color:#fff;">oprávnenie</code>) predkladáme na nahliadnutie pri obhliadke, cenovej ponuke a odovzdaní diela.</div>
       </div>
       <p id="modalCertDesc" style="font-size:13.5px; color:#a1a1aa;"></p>
     </div>
@@ -2613,7 +2613,7 @@
   </style>
 
   <!-- PLÁVAJÚCA LIŠTA V REŽIME SPRÁVY WEBU -->
-  <div class="admin-bar" id="hmAdminBar">
+  <div class="admin-bar" id="hmAdminBar" data-nosnippet>
     <strong style="color:var(--gold); font-size:12.5px;">🔓 Správa webu:</strong>
     <button type="button" class="adm-btn gold" onclick="openCellEditorModal(null)">➕ Nová tech. bunka</button>
     <button type="button" class="adm-btn gold" onclick="openGalleryEditorModal(null)">➕ Nová realizácia</button>
@@ -2622,12 +2622,12 @@
   </div>
 
   <!-- UNIVERZÁLNY MODAL NA ÚPRAVU BUNKY ALEBO REALIZÁCIE -->
-  <div class="cms-modal" id="hmEditorModal">
+  <div class="cms-modal" id="hmEditorModal" data-nosnippet>
     <div class="cms-modal-box" id="hmEditorBody"></div>
   </div>
 
   <!-- LIGHTBOX PREHRÁVAČ FOTIEK PRE NÁVŠTEVNÍKOV -->
-  <div class="cms-modal" id="hmLightboxModal" onclick="closeHmLightbox()">
+  <div class="cms-modal" id="hmLightboxModal" data-nosnippet onclick="closeHmLightbox()">
     <div class="cms-modal-box" style="max-width:920px; text-align:center; background:#06080c;" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong id="lbTitle" style="color:var(--gold); font-size:16px;">Fotodokumentácia</strong>
@@ -2735,6 +2735,7 @@
       if (footerContainer) {
         var lockBtn = document.createElement("button");
         lockBtn.type = "button";
+        lockBtn.setAttribute("data-nosnippet", "");
         lockBtn.style.cssText = "background:transparent; color:#6b7280; border:1px solid #27272a; padding:3px 9px; border-radius:4px; font-size:11px; cursor:pointer;";
         lockBtn.textContent = "🔐 Správa webu";
         lockBtn.onclick = toggleHmAdminLogin;
@@ -2746,6 +2747,7 @@
       if (galContainer) {
         var topAddWrap = document.createElement("div");
         topAddWrap.id = "galAdminTopBtn";
+        topAddWrap.setAttribute("data-nosnippet", "");
         topAddWrap.style.cssText = "display:none; margin-top:14px;";
         topAddWrap.innerHTML = '<button type="button" class="adm-btn gold" onclick="openGalleryEditorModal(null)">➕ Pridať novú realizáciu so snímkami</button>';
         var galGridEl = galContainer.querySelector(".gal-grid");
@@ -3679,6 +3681,7 @@
       if (tacHead) {
         var certTopWrap = document.createElement("div");
         certTopWrap.id = "certsAdminTopBar";
+        certTopWrap.setAttribute("data-nosnippet", "");
         certTopWrap.style.cssText = "display:none; margin-bottom:20px;";
         certTopWrap.innerHTML = '<button type="button" class="adm-btn gold" onclick="openCertEditorModal(null)">➕ Pridať nové oprávnenie / certifikát (EIC, ISO, školenie...)</button>';
         tacHead.appendChild(certTopWrap);
@@ -4239,6 +4242,10 @@
         "url": "https://helmcore.sk/",
         "logo": "https://helmcore.sk/logo.png.webp",
         "image": "https://helmcore.sk/logo.png.webp",
+        "hasMap": "https://maps.google.com/maps?cid=4213239889789002034",
+        "sameAs": [
+          "https://maps.google.com/maps?cid=4213239889789002034"
+        ],
         "telephone": "+421919261298",
         "email": "helmcore.29@gmail.com",
         "taxID": "57475393",
