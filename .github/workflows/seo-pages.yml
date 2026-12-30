@@ -1,0 +1,199 @@
+name: Build SEO Pages & Deploy HelMcore
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate static SEO entry pages from index.html
+        run: |
+          python3 - << 'EOF'
+          import os, shutil, json
+
+          os.makedirs("_site", exist_ok=True)
+          for item in os.listdir("."):
+              if item in ("_site", ".git", ".github"):
+                  continue
+              src = os.path.join(".", item)
+              dst = os.path.join("_site", item)
+              if os.path.isdir(src):
+                  shutil.copytree(src, dst, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(src, dst)
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              base_html = f.read()
+
+          PAGES = [
+              {
+                  "slug": "elektroinstalacie-kosice",
+                  "title": "Elektroinštalácie Košice & NN prípojky – Haly, Prevádzky, Domy | HelMcore s. r. o.",
+                  "desc": "Kompletné silnoprúdové elektroinštalácie, NN prípojky a elektromerové rozvádzače v Košiciach a na východnom Slovensku. Oprávnenie EIC na VTZ elektrické a § 23.",
+                  "h1": "Elektroinštalácie Košice a realizácia NN prípojok — HelMcore s. r. o.",
+                  "seo_text": "Spoločnosť HelMcore s. r. o. (IČO 57475393, Košice) realizuje kompletné silnoprúdové elektroinštalácie pre priemyselné haly, zdravotnícke a komerčné prevádzky, byty a rodinné domy na východnom Slovensku vrátane NN prípojok, elektromerových skríň (štandard VSD), káblových trás a podkladov k východiskovej revízii podľa STN 33 2000-4-41.",
+                  "video": {"file": "elektro.mp4", "name": "Silnoprúdové elektroinštalácie a NN prípojky Košice – HelMcore s. r. o."}
+              },
+              {
+                  "slug": "vyroba-rozvadzacov",
+                  "title": "Výroba NN rozvádzačov na mieru Košice – Kusová skúška & QR pasport | HelMcore",
+                  "desc": "Vlastná výroba a vyzbrojovanie elektrických rozvádzačov podľa STN EN IEC 61439 s protokolom o kusovej skúške, schémou a QR pasportom v Košiciach.",
+                  "h1": "Výroba NN rozvádzačov na mieru (STN EN IEC 61439) — HelMcore Košice",
+                  "seo_text": "Vlastná dielenská výroba, vyzbrojovanie a skúšky domových, bytových, komerčných a priemyselných NN rozvádzačov v Košiciach. Každý rozvádzač HelMcore obsahuje protokol o kusovej skúške, CE štítok, jednopólovú schému, prepäťové ochrany SPD T1+T2 a digitálny QR pasport.",
+                  "video": {"file": "rozvadzace.mp4", "name": "Výroba NN rozvádzačov na mieru s kusovou skúškou – HelMcore Košice"}
+              },
+              {
+                  "slug": "bleskozvody-fotovoltika",
+                  "title": "Bleskozvody HVI, Uzemnenia & Fotovoltika Košice | HelMcore s. r. o.",
+                  "desc": "Montáž bleskozvodov vrátane izolovaných HVI vodičov podľa STN EN 62305, zakladanie uzemňovacích sústav s fotodokumentáciou a fotovoltika na východnom Slovensku.",
+                  "h1": "Bleskozvody (vrátane HVI vodičov), Uzemnenia a Fotovoltika — Košice",
+                  "seo_text": "Montáž aktívnych a pasívnych bleskozvodov podľa STN EN 62305 vrátane vysokonapäťovo izolovaných HVI zvodov, zakladanie zemných sústav FeZn a nerez s fotodokumentáciou pred zasypaním a odborná montáž fotovoltických elektrární (FTV) v Košiciach, Prešove a Poprade.",
+                  "video": {"file": "bleskozvody.mp4", "name": "Montáž bleskozvodov a izolovaných HVI vodičov – HelMcore Košice"}
+              },
+              {
+                  "slug": "alarmy-ajax-kamery",
+                  "title": "Certifikovaná montáž alarmov Ajax, IP kamier Dahua & Videovrátnikov Košice | HelMcore",
+                  "desc": "Oficiálny inštalatér zabezpečovacích systémov Ajax (Jeweller & Fibra Grade 3), IP kamerových systémov Dahua a videovrátnikov v Košiciach a okolí.",
+                  "h1": "Certifikované zabezpečovacie systémy Ajax EZS, Kamery Dahua & VTO — Košice",
+                  "seo_text": "Certifikovaná montáž a konfigurácia bezdrôtových a drôtových (Fibra) alarmov Ajax Systems EN 50131 Grade 2 / Grade 3, IP kamerových systémov Dahua s AI detekciou a prístupových IP videovrátnikov pre firmy, sklady a rodinné domy v Košiciach.",
+                  "video": {"file": "ajax.mp4", "name": "Certifikovaná montáž zabezpečovacích systémov Ajax a kamier Dahua – HelMcore"}
+              },
+              {
+                  "slug": "eps-aritech-kontroly",
+                  "title": "Elektrická požiarna signalizácia EPS Aritech, HSP & Kontroly Košice | HelMcore",
+                  "desc": "Montáž, programovanie požiarnych náväzností a zákonné štvrťročné a ročné kontroly EPS Aritech a HSP podľa vyhl. č. 726/2002 Z. z. v Košiciach.",
+                  "h1": "Elektrická požiarna signalizácia EPS Aritech, HSP a vyhláškové kontroly — Košice",
+                  "seo_text": "Realizácia, programovanie požiarnych náväzností (VZT, klapky, výťahy, odvetranie únikových ciest), funkčné skúšky a pravidelné štvrťročné a ročné kontroly systémov EPS Aritech a HSP podľa § 15 vyhlášky MV SR č. 726/2002 Z. z.",
+                  "video": {"file": "eps.mp4", "name": "Elektrická požiarna signalizácia EPS Aritech a kontroly – HelMcore"}
+              },
+              {
+                  "slug": "smart-ampio-optika",
+                  "title": "Smart elektroinštalácie Ampio, DALI osvetlenie & Zváranie optiky Košice | HelMcore",
+                  "desc": "Inteligentné riadenie budov Ampio, digitálne osvetlenie DALI, vyväzovanie dátových RACKov, zafukovanie a zváranie optických vlákien v Košiciach.",
+                  "h1": "Smart automatizácia budov Ampio, DALI osvetlenie a zváranie optiky — Košice",
+                  "seo_text": "Návrh a programovanie inteligentných elektroinštalácií Ampio, digitálne zbernicové riadenie osvetlenia DALI, štruktúrovaná kabeláž ŠKS, vyväzovanie dátových RACKov, zafukovanie mikrotrubičiek a zváranie optických vlákien na východnom Slovensku.",
+                  "video": None
+              },
+              {
+                  "slug": "servis-revizie-kontroly",
+                  "title": "Záručný a pozáručný servis elektro, Kontroly EPS & Profylaktika EZS | HelMcore",
+                  "desc": "Zmluvný servis VTZ elektrických, pravidelné štvrťročné a ročné kontroly EPS/HSP, profylaktika kamerových systémov a sledovanie batérií AKU/UPS.",
+                  "h1": "Záručný a pozáručný servis elektroinštalácií, kontroly EPS a profylaktika — Košice",
+                  "seo_text": "Zmluvný záručný a pozáručný servis vyhradených technických zariadení elektrických, zákonné kontroly EPS a HSP, ročná profylaktika EZS a CCTV a automatické sledovanie životnosti batérií AKU a UPS pre firmy a SVB v Košiciach.",
+                  "video": None
+              },
+              {
+                  "slug": "sluzby",
+                  "title": "Elektroinštalačné služby Košice – Silnoprúd, Rozvádzače, Bleskozvody, EPS & Ajax | HelMcore",
+                  "desc": "Kompletný prehľad 7 technologických buniek HelMcore s. r. o. Košice: elektroinštalácie, výroba rozvádzačov, HVI bleskozvody, fotovoltika, Ajax, EPS Aritech, Ampio a optika.",
+                  "h1": "Ponúkané elektroinštalačné služby a technologické bunky — HelMcore s. r. o. Košice",
+                  "seo_text": "Prehľad špecializovaných služieb HelMcore s. r. o. v Košiciach a do 100 km na východnom Slovensku: silnoprúdové elektroinštalácie, NN prípojky, výroba rozvádzačov, HVI bleskozvody, fotovoltika, alarmy Ajax, kamery Dahua, EPS Aritech, Smart Ampio/DALI a zváranie optiky.",
+                  "video": None
+              },
+              {
+                  "slug": "certifikaty",
+                  "title": "Certifikáty, Oprávnenie EIC na VTZ, § 23, Ajax & EPS Aritech | HelMcore s. r. o. Košice",
+                  "desc": "Overené zákonné oprávnenia HelMcore s. r. o. Košice (IČO 57475393): Oprávnenie EIC na VTZ elektrické, § 23 vyhl. 508/2009 Z. z., Ajax Systems, Aritech EPS a EVO.",
+                  "h1": "Certifikáty, Oprávnenie EIC na VTZ elektrické, § 23, Ajax & EPS Aritech — HelMcore",
+                  "seo_text": "Zákonné oprávnenia a technologické certifikácie spoločnosti HelMcore s. r. o. (IČO 57475393, platca DPH, registrácia EVO): firemné oprávnenie EIC na VTZ elektrické, § 23 vyhl. č. 508/2009 Z. z., oficiálny montážny partner Ajax Systems, certifikácia EPS Aritech a integrátor Ampio/DALI.",
+                  "video": None
+              },
+              {
+                  "slug": "realizacie",
+                  "title": "Realizácie a fotogaléria stavieb Košice (UNLP, Letisko, VŠOÚG) | HelMcore s. r. o.",
+                  "desc": "Ukážky reálnych elektroinštalácií, bleskozvodov, výroby rozvádzačov a požiarnych systémov EPS z praxe HelMcore s. r. o. v Košiciach a na východnom Slovensku.",
+                  "h1": "Reálne elektroinštalačné zákazky a referencie z terénu — HelMcore s. r. o. Košice",
+                  "seo_text": "Fotodokumentácia a referencie zrealizovaných zákaziek HelMcore s. r. o.: elektroinštalácie pre VŠOÚG Košice, operačné sály UNLP Košice, bleskozvod a uzemnenie Letisko Košice, rodinné domy, výroba rozvádzačov a systémy EPS Aritech.",
+                  "video": None
+              },
+              {
+                  "slug": "kontakt",
+                  "title": "Kontakt & Nezáväzný dopyt – Elektroinštalácie Košice | HelMcore s. r. o.",
+                  "desc": "Kontaktujte HelMcore s. r. o. (Sokolovská 178/10, Košice, +421 919 261 298, helmcore.29@gmail.com). Obhliadky, cenové ponuky, B2B subdodávky a servis do 100 km.",
+                  "h1": "Kontakt a nezáväzný dopyt — HelMcore s. r. o., Sokolovská 178/10, Košice",
+                  "seo_text": "Spojte sa so spoločnosťou HelMcore s. r. o., Sokolovská 178/10, 040 11 Košice, IČO: 57 475 393 (platca DPH). Telefón: +421 919 261 298, e-mail: helmcore.29@gmail.com. Obhliadky a cenové ponuky v Košiciach, Prešove, Poprade a na celom východnom Slovensku.",
+                  "video": None
+              }
+          ]
+
+          def replace_between(html, start_marker, end_marker, replacement):
+              s = html.find(start_marker)
+              if s == -1:
+                  return html
+              e = html.find(end_marker, s)
+              if e == -1:
+                  return html
+              return html[:s] + replacement + html[e + len(end_marker):]
+
+          for p in PAGES:
+              url = f"https://helmcore.sk/{p['slug']}/"
+              h = base_html
+
+              h = replace_between(h, "<title>", "</title>", f"<title>{p['title']}</title>")
+              h = h.replace(
+                  'content="HelMcore s. r. o. Košice (IČO 57475393) – kompletné elektroinštalácie, NN prípojky, výroba rozvádzačov, bleskozvody HVI, EPS Aritech, alarmy Ajax, kamery, optika a servis na východnom Slovensku."',
+                  f'content="{p["desc"]}"'
+              )
+              h = h.replace('href="https://helmcore.sk/"', f'href="{url}"')
+              h = h.replace('content="https://helmcore.sk/"', f'content="{url}"')
+              h = h.replace('href="logo.png.webp"', 'href="/logo.png.webp"')
+              h = h.replace('src="logo.png.webp"', 'src="/logo.png.webp"')
+
+              extra_ld = ""
+              if p["video"]:
+                  v_schema = {
+                      "@context": "https://schema.org",
+                      "@type": "VideoObject",
+                      "name": p["video"]["name"],
+                      "description": p["desc"],
+                      "thumbnailUrl": "https://helmcore.sk/logo.png.webp",
+                      "uploadDate": "2026-12-15T08:00:00+01:00",
+                      "contentUrl": f"https://helmcore.sk/{p['video']['file']}"
+                  }
+                  extra_ld = f'\n  <script type="application/ld+json">{json.dumps(v_schema, ensure_ascii=False)}</script>'
+
+              static_seo_block = (
+                  f'\n  <section id="hmStaticCrawlerSummary" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">'
+                  f'<h2>{p["h1"]}</h2><p>{p["seo_text"]}</p></section>\n'
+              )
+
+              h = h.replace("</head>", extra_ld + "\n</head>", 1)
+              h = h.replace("<main>", "<main>" + static_seo_block, 1)
+
+              out_dir = os.path.join("_site", p["slug"])
+              os.makedirs(out_dir, exist_ok=True)
+              with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as out_f:
+                  out_f.write(h)
+
+          # Oprava starej Webnode 404 adresy /home/ (status 200 + canonical na /)
+          os.makedirs(os.path.join("_site", "home"), exist_ok=True)
+          with open(os.path.join("_site", "home", "index.html"), "w", encoding="utf-8") as hf:
+              hf.write('<!DOCTYPE html><html lang="sk"><head><meta charset="UTF-8"><title>HelMcore s. r. o.</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="https://helmcore.sk/"><meta http-equiv="refresh" content="0; url=https://helmcore.sk/"><script>location.replace("https://helmcore.sk/");</script></head><body></body></html>')
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
