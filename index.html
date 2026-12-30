@@ -5069,7 +5069,8 @@
         if (submitBtn) contactForm.insertBefore(hint, submitBtn);
       }
     })();
- <!-- KROK 11: SEO ROUTER S ČISTÝMI URL ADRESAMI, DYNAMICKÝMI META TAGMI A INTERNÝM PRELINKOVANÍM -->
+   </script>
+<!-- KROK 11 (OPRAVENÝ): OKAMŽITÉ OTVORENIE PODSTRÁNOK BEZ VRACANIA NA ÚVOD -->
   <style>
     .hm-footer-seo-links {
       margin-top: 14px;
@@ -5091,8 +5092,7 @@
   </style>
 
   <script>
-    (function initHelMcoreSeoRouter() {
-      // 1. Oprava ciest na absolútne (/logo.png.webp, /elektro.mp4), aby fungovali z ľubovoľnej podadresy
+    (function initHelMcoreSeoRouterFixed() {
       function normalizeRootMediaPaths() {
         document.querySelectorAll('img[src="logo.png.webp"], link[href="logo.png.webp"]').forEach(function(el) {
           if (el.tagName === "LINK") el.setAttribute("href", "/logo.png.webp");
@@ -5109,77 +5109,64 @@
       }
       normalizeRootMediaPaths();
 
-      // 2. Presná mapa všetkých SEO URL adries, titulkov a popisov pre Google
       var SEO_ROUTES = {
         "/": {
-          type: "page",
-          target: "home",
+          type: "page", target: "home",
           title: "Elektroinštalácie Košice, Výroba rozvádzačov, EPS, Ajax & Bleskozvody | HelMcore s. r. o.",
           desc: "HelMcore s. r. o. Košice (IČO 57475393) – kompletné elektroinštalácie, NN prípojky, výroba rozvádzačov, bleskozvody HVI, EPS Aritech, alarmy Ajax, kamery, optika a servis na východnom Slovensku."
         },
         "/elektroinstalacie-kosice/": {
-          type: "cell",
-          target: "elektro",
+          type: "cell", target: "elektro",
           title: "Elektroinštalácie Košice & NN prípojky – Haly, Prevádzky, Domy | HelMcore s. r. o.",
           desc: "Kompletné silnoprúdové elektroinštalácie, NN prípojky a elektromerové rozvádzače v Košiciach a na východnom Slovensku. Oprávnenie EIC na VTZ a § 23."
         },
         "/vyroba-rozvadzacov/": {
-          type: "cell",
-          target: "rozvadzace",
+          type: "cell", target: "rozvadzace",
           title: "Výroba NN rozvádzačov na mieru Košice – Kusová skúška & QR pasport | HelMcore",
           desc: "Vlastná výroba a vyzbrojovanie elektrických rozvádzačov podľa STN EN IEC 61439 s protokolom o kusovej skúške, schémou a QR pasportom v Košiciach."
         },
         "/bleskozvody-fotovoltika/": {
-          type: "cell",
-          target: "bleskozvody",
+          type: "cell", target: "bleskozvody",
           title: "Bleskozvody HVI, Uzemnenia & Fotovoltika Košice | HelMcore s. r. o.",
           desc: "Montáž bleskozvodov vrátane izolovaných HVI vodičov podľa STN EN 62305, zakladanie uzemňovacích sústav s fotodokumentáciou a fotovoltika na východnom Slovensku."
         },
         "/alarmy-ajax-kamery/": {
-          type: "cell",
-          target: "security",
+          type: "cell", target: "security",
           title: "Certifikovaná montáž alarmov Ajax, IP kamier Dahua & Videovrátnikov Košice | HelMcore",
           desc: "Oficiálny inštalatér zabezpečovacích systémov Ajax (Jeweller & Fibra Grade 3), IP kamerových systémov Dahua a videovrátnikov v Košiciach a okolí."
         },
         "/eps-aritech-kontroly/": {
-          type: "cell",
-          target: "fire",
+          type: "cell", target: "fire",
           title: "Elektrická požiarna signalizácia EPS Aritech, HSP & Kontroly Košice | HelMcore",
           desc: "Montáž, programovanie požiarnych náväzností a zákonné štvrťročné a ročné kontroly EPS Aritech a HSP podľa vyhl. č. 726/2002 Z. z."
         },
         "/smart-ampio-optika/": {
-          type: "cell",
-          target: "smart",
+          type: "cell", target: "smart",
           title: "Smart elektroinštalácie Ampio, DALI osvetlenie & Zváranie optiky Košice | HelMcore",
           desc: "Inteligentné riadenie budov Ampio, digitálne osvetlenie DALI, vyväzovanie dátových RACKov, zafukovanie a zváranie optických vlákien v Košiciach."
         },
         "/servis-revizie-kontroly/": {
-          type: "cell",
-          target: "servis",
+          type: "cell", target: "servis",
           title: "Záručný a pozáručný servis elektro, Kontroly EPS & Profylaktika EZS | HelMcore",
           desc: "Zmluvný servis VTZ elektrických, pravidelné štvrťročné a ročné kontroly EPS/HSP, profylaktika kamerových systémov a sledovanie batérií AKU/UPS."
         },
         "/sluzby/": {
-          type: "cell",
-          target: "elektro",
+          type: "cell", target: "elektro",
           title: "Elektroinštalačné služby a technologické bunky Košice | HelMcore s. r. o.",
           desc: "Prehľad 7 špecializovaných technologických buniek HelMcore s. r. o.: silnoprúd, rozvádzače, HVI bleskozvody, Ajax EZS, EPS Aritech, Smart Ampio, optika a servis."
         },
         "/certifikaty/": {
-          type: "page",
-          target: "certs",
+          type: "page", target: "certs",
           title: "Certifikáty, Oprávnenie EIC na VTZ, § 23, Ajax & EPS Aritech | HelMcore s. r. o.",
           desc: "Overené zákonné oprávnenia HelMcore s. r. o. Košice (IČO 57475393): Oprávnenie EIC na VTZ elektrické, § 23 vyhl. 508/2009 Z. z., Ajax Systems, Aritech EPS a EVO."
         },
         "/realizacie/": {
-          type: "page",
-          target: "gallery",
+          type: "page", target: "gallery",
           title: "Realizácie a fotogaléria stavieb Košice (UNLP, Letisko, VŠOÚG) | HelMcore s. r. o.",
           desc: "Ukážky reálnych elektroinštalácií, bleskozvodov, výroby rozvádzačov a požiarnych systémov EPS z praxe HelMcore s. r. o. v Košiciach a na východnom Slovensku."
         },
         "/kontakt/": {
-          type: "page",
-          target: "contact",
+          type: "page", target: "contact",
           title: "Kontakt & Nezáväzný dopyt – Elektroinštalácie Košice | HelMcore s. r. o.",
           desc: "Kontaktujte HelMcore s. r. o. (Sokolovská 178/10, Košice, +421 919 261 298). Obhliadky, cenové ponuky, B2B subdodávky a zmluvný servis do 100 km."
         }
@@ -5204,11 +5191,22 @@
 
       function cleanPath(p) {
         if (!p) return "/";
-        var out = p.split("?")[0].split("#")[0];
-        out = out.replace(/index\.html$/i, "");
+        var out = p.split("?")[0].split("#")[0].replace(/index\.html$/i, "");
         if (out.charAt(0) !== "/") out = "/" + out;
         if (out.length > 1 && out.slice(-1) !== "/") out += "/";
         return out.toLowerCase();
+      }
+
+      function forceActivateSectionDom(pageKey) {
+        document.querySelectorAll(".view-page").forEach(function(s) {
+          s.classList.remove("active");
+        });
+        var target = document.getElementById("page-" + pageKey);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll(".nav-btn").forEach(function(b) {
+          b.classList.toggle("active", b.getAttribute("data-nav") === pageKey);
+        });
       }
 
       function applySeoMeta(routePath) {
@@ -5224,7 +5222,7 @@
         var ogDesc = document.querySelector('meta[property="og:description"]');
         if (ogDesc) ogDesc.setAttribute("content", cfg.desc);
 
-        var fullCanonical = "https://helmcore.sk" + (routePath === "/sluzby/" ? "/sluzby/" : routePath);
+        var fullCanonical = "https://helmcore.sk" + routePath;
         var canEl = document.querySelector('link[rel="canonical"]');
         if (canEl) canEl.setAttribute("href", fullCanonical);
 
@@ -5232,14 +5230,13 @@
         if (ogUrl) ogUrl.setAttribute("content", fullCanonical);
       }
 
-      // 3. Napojenie existujúcich funkcií openPage a openCellDetail na čisté URL adresy
       var isInternalRouting = false;
-      var _origOpenPage11 = window.openPage;
       var _origOpenCell11 = window.openCellDetail;
 
       window.openPage = function(pageKey) {
-        _origOpenPage11(pageKey);
+        forceActivateSectionDom(pageKey);
         normalizeRootMediaPaths();
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         if (!isInternalRouting && PAGE_TO_PATH[pageKey]) {
           var newPath = PAGE_TO_PATH[pageKey];
@@ -5257,11 +5254,12 @@
         var prevRouting = isInternalRouting;
         isInternalRouting = true;
         await _origOpenCell11(cellKey);
+        forceActivateSectionDom("cells");
         isInternalRouting = prevRouting;
 
-        // Krok 8 zapisoval do URL #bunka-..., tu ho nahradíme čistou SEO adresou bez mriežky
         var targetPath = CELL_TO_PATH[cellKey] || "/sluzby/";
         applySeoMeta(targetPath);
+
         if (!isInternalRouting && history.pushState) {
           if (cleanPath(window.location.pathname) !== targetPath || window.location.hash) {
             history.pushState({ route: targetPath }, "", targetPath);
@@ -5271,7 +5269,6 @@
         }
       };
 
-      // Funkcia na otvorenie konkrétnej trasy (pri štarte z podadresy alebo pri šípke Späť)
       window.navigateHelMcoreRoute = function(rawPath, pushHistory) {
         var p = cleanPath(rawPath);
         if (p === "/home/") p = "/";
@@ -5282,7 +5279,8 @@
         if (cfg.type === "cell") {
           window.openCellDetail(cfg.target);
         } else {
-          window.openPage(cfg.target);
+          forceActivateSectionDom(cfg.target);
+          window.scrollTo(0, 0);
         }
         isInternalRouting = false;
 
@@ -5294,12 +5292,10 @@
         }
       };
 
-      // Podpora šípky Späť / Dopredu v prehliadači
       window.addEventListener("popstate", function() {
         window.navigateHelMcoreRoute(window.location.pathname, false);
       });
 
-      // 4. Vloženie klikateľných SEO odkazov <a href="..."> do pätičky pre Google crawlera aj ľudí
       var footerBox = document.querySelector("footer .container");
       if (footerBox && !document.getElementById("hmFooterSeoNav")) {
         var navRow = document.createElement("nav");
@@ -5325,14 +5321,10 @@
           return '<a href="' + item[0] + '" data-hm-route="' + item[0] + '">' + item[1] + '</a>';
         }).join("");
 
-        footerBox.parentNode.appendChild(
-          (function() {
-            var wrap = document.createElement("div");
-            wrap.className = "container";
-            wrap.appendChild(navRow);
-            return wrap;
-          })()
-        );
+        var wrap = document.createElement("div");
+        wrap.className = "container";
+        wrap.appendChild(navRow);
+        footerBox.parentNode.appendChild(wrap);
 
         navRow.addEventListener("click", function(e) {
           var a = e.target.closest("a[data-hm-route]");
@@ -5342,19 +5334,26 @@
         });
       }
 
-      // 5. Detekcia vstupnej podstránky pri načítaní (napr. príchod z Googlu na /certifikaty/ alebo ?open=...)
-      var params = new URLSearchParams(window.location.search);
-      var requestedRoute = params.get("route") || sessionStorage.getItem("hm_entry_route") || "";
-      if (requestedRoute) {
-        sessionStorage.removeItem("hm_entry_route");
-      }
-      var initialPath = requestedRoute ? cleanPath(requestedRoute) : cleanPath(window.location.pathname);
-
-      // Ak návštevník prišiel na konkrétnu podadresu (inú než /), otvoríme ju po uvoľnení bootGuardu z Kroku 10
+      var initialPath = cleanPath(window.location.pathname);
       if (initialPath !== "/" && SEO_ROUTES[initialPath]) {
-        setTimeout(function() {
+        window.navigateHelMcoreRoute(initialPath, false);
+
+        window.addEventListener("load", function() {
           window.navigateHelMcoreRoute(initialPath, false);
-        }, 480);
+          setTimeout(function() {
+            window.navigateHelMcoreRoute(initialPath, false);
+          }, 60);
+        });
+
+        setTimeout(function() {
+          if (cleanPath(window.location.pathname) === initialPath) {
+            window.navigateHelMcoreRoute(initialPath, false);
+          }
+        }, 1250);
+      } else {
+        applySeoMeta("/");
       }
     })();
   </script>
+</body>
+</html>
